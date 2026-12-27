@@ -20,6 +20,17 @@
   color: var(--text);
 }
 
+/* Chỉ hiện khi phải chờ lâu, để thao tác nhanh không bị nháy */
+.loading-text {
+  margin-left: auto;
+  color: var(--muted);
+  animation: appear 200ms 400ms backwards;
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
 .count {
   color: var(--muted);
   font-size: 0.8125rem;
@@ -156,13 +167,6 @@
 
 .bulk .btn {
   white-space: nowrap;
-}
-
-.group {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
 }
 
 .undo {

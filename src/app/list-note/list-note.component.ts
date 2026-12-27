@@ -1,6 +1,6 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostBinding, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, interval, map, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { BulkAction, ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
@@ -15,6 +15,8 @@ import { NoteService } from '../service/note.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListNoteComponent implements OnInit, OnDestroy {
+  private static readonly MAX_TAGS = 12;
+
   /** Ghi chú đang mở trong form: khóa thao tác để form không ghi đè lên thay đổi ở đây. */
   @Input() editingId: number | null = null;
   @Output() edit = new EventEmitter<Note>();
@@ -28,6 +30,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   pageIndex = 0;
   groups: { key: string, title: string, notes: Note[] }[] = [];
   loadFailed = false;
+  /** Đang chờ dữ liệu mới, những gì đang hiện có thể đã cũ. */
+  @HostBinding('class.loading') @HostBinding('attr.aria-busy') loading = true;
   /** Những ghi chú vừa xóa, còn hoàn tác được. */
   undoNotes: Note[] = [];
   /** Từ khóa của kết quả đang hiện, để tô sáng. */
@@ -40,6 +44,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   bulkTags = '';
   typeOptions: NameCount[] = [];
   tagOptions: NameCount[] = [];
+  showAllTags = false;
   now = Date.now();
   /** Ghi chú có thao tác chưa xong: khóa nút cho tới khi có dữ liệu mới. */
   busyIds = new Set<number>();
@@ -47,13 +52,15 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   /** Thao tác trên cùng ghi chú chạy lần lượt để kết quả đúng theo thứ tự người dùng bấm. */
   private actions$ = new Subject<{ key: number, action: Observable<unknown> }>();
   private undoTimer = 0;
+  /** Nút vừa bấm trên thẻ ghi chú, để trả lại vị trí bàn phím sau khi tải lại. */
+  private lastAction?: { noteId: string, note: number, button: number };
   private pending = 0;
   private load$ = new Subject<void>();
   private keyword$ = new Subject<void>();
   private subscriptions = new Subscription();
 
   constructor(private noteService: NoteService, private toastr: ToastrService,
-              private changeDetector: ChangeDetectorRef) {
+              private changeDetector: ChangeDetectorRef, private element: ElementRef<HTMLElement>) {
   }
 
   ngOnInit(): void {
@@ -66,6 +73,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
         types: this.filter.view === 'ACTIVE' ? of(null) : this.noteService.types(this.filter.view)
       }).pipe(map(result => ({...result, keyword})), catchError(error => {
         this.loadFailed = true;
+        this.loading = false;
         this.changeDetector.markForCheck();
         if (!this.pending) {
           this.busyIds.clear();
@@ -105,6 +113,16 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     return !!this.page?.content.every(note => this.selected.has(note.id) || note.id === this.editingId);
   }
 
+  /** Các nhãn dùng nhiều nhất, cùng nhãn đang lọc. */
+  get visibleTags(): NameCount[] {
+    return this.showAllTags ? this.tagOptions : this.tagOptions.filter((tag, index) =>
+      index < ListNoteComponent.MAX_TAGS || tag.name === this.filter.tag);
+  }
+
+  get canExpandTags(): boolean {
+    return this.tagOptions.length > ListNoteComponent.MAX_TAGS;
+  }
+
   isBusy(notes: Note[]): boolean {
     return notes.some(note => this.busyIds.has(note.id));
   }
@@ -126,6 +144,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   reload() {
+    this.loading = true;
+    this.changeDetector.markForCheck();
     this.load$.next();
   }
 
@@ -322,6 +342,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       return;
     }
     this.loadFailed = false;
+    this.loading = false;
     this.now = Date.now();
     this.page = page;
     this.keyword = keyword;
@@ -338,12 +359,43 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       {key: 'others', title: pinned.length ? 'Khác' : '', notes: others}
     ].filter(group => group.notes.length);
     this.changeDetector.markForCheck();
+    this.restoreFocus();
     this.statsChange.emit(stats);
+  }
+
+  private articles(): HTMLElement[] {
+    return Array.from(this.element.nativeElement.querySelectorAll('article'));
+  }
+
+  /** Nút bị khóa trong lúc chờ nên trình duyệt bỏ chọn nó; ghi lại để chọn lại sau. */
+  private rememberFocus() {
+    const button = document.activeElement;
+    const article = button?.closest<HTMLElement>('article');
+    const buttons = article?.querySelectorAll('.actions button');
+    const index = buttons ? Array.from(buttons).indexOf(button!) : -1;
+    this.lastAction = article && index >= 0
+      ? {noteId: article.dataset['id']!, note: this.articles().indexOf(article), button: index}
+      : undefined;
+  }
+
+  /** Chọn lại nút vừa bấm; ghi chú đã rời danh sách thì chọn ghi chú thế chỗ nó. */
+  private restoreFocus() {
+    const last = this.lastAction;
+    this.lastAction = undefined;
+    if (!last || document.activeElement !== document.body) {
+      return;
+    }
+    this.changeDetector.detectChanges();
+    const articles = this.articles();
+    const article = articles.find(item => item.dataset['id'] === last.noteId)
+      || articles[Math.min(last.note, articles.length - 1)];
+    article?.querySelectorAll<HTMLElement>('.actions button')[last.button]?.focus({preventScroll: true});
   }
 
   /** Thực hiện thao tác rồi tải lại, kể cả khi lỗi, để màn hình khớp với dữ liệu thật. */
   private run(action: Observable<unknown>, message?: string, note?: Note, busy = note ? [note] : []) {
     this.pending++;
+    this.rememberFocus();
     busy.forEach(item => this.busyIds.add(item.id));
     this.actions$.next({key: note?.id ?? 0, action: action.pipe(
       tap(result => {

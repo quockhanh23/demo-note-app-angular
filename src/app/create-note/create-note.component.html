@@ -1,4 +1,5 @@
-<form *ngIf="opened" class="panel" [style.background]="note.color" (ngSubmit)="save(due.validity.badInput)">
+<form *ngIf="opened" class="panel" [style.background]="note.color" (ngSubmit)="save(due.validity.badInput)"
+      (keydown.escape)="onEscape($any($event))">
   <h2>{{ editingId === null ? 'Ghi chú mới' : 'Sửa ghi chú' }}</h2>
 
   <fieldset [disabled]="saving">

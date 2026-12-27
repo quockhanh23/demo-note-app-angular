@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { NameCount, Note, NOTE_COLORS, NoteRequest, REMIND_OPTIONS, REPEAT_OPTIONS } from '../model/note';
 import { NoteService } from '../service/note.service';
@@ -27,11 +27,14 @@ export class CreateNoteComponent {
   newItem = '';
   preview = false;
   private original = '';
+  /** Nút đã mở form, để trả lại vị trí bàn phím khi đóng. */
+  private opener: HTMLElement | null = null;
   /** Bản của ghi chú lúc mở form, để biết nơi khác đã sửa hay chưa. */
   private revision: number | null = null;
 
   constructor(private noteService: NoteService, private toastr: ToastrService,
-              private element: ElementRef<HTMLElement>, private reminderService: ReminderService) {
+              private element: ElementRef<HTMLElement>, private reminderService: ReminderService,
+              private changeDetector: ChangeDetectorRef) {
   }
 
   showCreateForm() {
@@ -70,6 +73,13 @@ export class CreateNoteComponent {
   closeCreateForm() {
     if (this.confirmDiscard()) {
       this.close();
+    }
+  }
+
+  onEscape(event: KeyboardEvent) {
+    // Đang gõ dở bằng bộ gõ thì Esc là để hủy chữ đang gõ
+    if (!event.isComposing && !this.saving) {
+      this.closeCreateForm();
     }
   }
 
@@ -142,12 +152,29 @@ export class CreateNoteComponent {
     this.opened = true;
     this.original = this.snapshot();
     // Trên màn hình nhỏ form nằm ở đầu trang, có thể đang khuất vì đã cuộn xuống
-    this.element.nativeElement.scrollIntoView({block: 'nearest'});
+    const element = this.element.nativeElement;
+    if (!element.contains(document.activeElement)) {
+      this.opener = document.activeElement as HTMLElement | null;
+    }
+    this.changeDetector.detectChanges();
+    element.scrollIntoView({block: 'nearest'});
+    // Màn hình cảm ứng thì không, vì bàn phím ảo sẽ bật lên che mất form
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      element.querySelector<HTMLElement>('#name')?.focus({preventScroll: true});
+    }
   }
 
   private close() {
     this.opened = false;
     this.editingId = null;
+    const opener = this.opener;
+    this.opener = null;
+    // Đợi vẽ lại xong, vì nút mở form đang bị ẩn hoặc khóa
+    setTimeout(() => {
+      if (document.activeElement === document.body) {
+        opener?.focus({preventScroll: true});
+      }
+    });
   }
 
   private canReplace(): boolean {

@@ -18,7 +18,7 @@
     </nav>
 
     <div class="end">
-      <button *ngIf="canCreate" type="button" class="create" (click)="create.emit()">
+      <button type="button" class="create" [class.invisible]="!canCreate" (click)="create.emit()">
         <app-icon class="icon-sm">add</app-icon>Tạo ghi chú
       </button>
     </div>

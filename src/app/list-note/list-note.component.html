@@ -8,6 +8,7 @@
   <button type="button" [class.active]="filter.view === 'TRASH'" (click)="setView('TRASH')">
     Thùng rác <span class="count">{{ stats?.trash }}</span>
   </button>
+  <span *ngIf="loading" class="loading-text">Đang tải…</span>
 </div>
 
 <div class="filters">
@@ -44,8 +45,10 @@
 
 <div class="tags">
   <ng-container *ngIf="filter.view === 'ACTIVE'">
-    <button *ngFor="let tag of tagOptions; trackBy: trackByName" type="button" class="tag" [class.selected]="filter.tag === tag.name"
+    <button *ngFor="let tag of visibleTags; trackBy: trackByName" type="button" class="tag" [class.selected]="filter.tag === tag.name"
             (click)="filterTag(tag.name)">#{{ tag.name }} <span>{{ tag.count }}</span></button>
+    <button *ngIf="canExpandTags" type="button" class="btn btn-link btn-sm" [attr.aria-expanded]="showAllTags"
+            (click)="showAllTags = !showAllTags">{{ showAllTags ? 'Thu gọn' : 'Tất cả ' + tagOptions.length + ' nhãn' }}</button>
   </ng-container>
   <button *ngIf="filtering" type="button" class="btn btn-link btn-sm" (click)="clearFilter()">Xóa bộ lọc</button>
   <button *ngIf="filter.view === 'TRASH' && stats?.trash" type="button" class="btn btn-outline-danger btn-sm"
@@ -95,6 +98,7 @@
   <h2 *ngIf="group.title" class="group">{{ group.title }}</h2>
   <div cdkDropList [cdkDropListDisabled]="!canDrag" (cdkDropListDropped)="drop($event, group.notes)" class="mb-4">
     <article *ngFor="let note of group.notes; trackBy: trackById" cdkDrag cdkDragLockAxis="y" class="note"
+             [attr.data-id]="note.id"
              [class.selected]="selected.has(note.id) && note.id !== editingId" [style.background]="note.color">
       <div class="lead-in">
         <input type="checkbox" class="select" [checked]="selected.has(note.id)" [disabled]="note.id === editingId"

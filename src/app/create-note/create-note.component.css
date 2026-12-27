@@ -1,6 +1,10 @@
 :host {
   display: block;
-  scroll-margin-top: 88px;
+}
+
+/* Chừa chỗ cho thanh nút dính ở đáy, để ô đang chọn không bị che */
+.form-group input, .form-group textarea, .form-group select, .form-group button, .swatch, input[type=checkbox] {
+  scroll-margin-bottom: 80px;
 }
 
 .panel {

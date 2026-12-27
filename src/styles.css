@@ -12,9 +12,10 @@
   --shadow-lg: 0 8px 24px rgba(31, 36, 48, 0.16);
 }
 
-html, body { height: 100%; }
 /* Luôn chừa chỗ cho thanh cuộn, để header không xê dịch khi chuyển giữa trang dài và trang ngắn */
 html { overflow-y: scroll; }
+/* Phần tử được chọn bằng bàn phím không nằm khuất dưới thanh trên */
+@media (min-width: 768px) { html { scroll-padding-top: 88px; } }
 body { margin: 0; font-size: 14px; line-height: 20px; }
 h1, h2 { margin: 0 0 16px; line-height: 32px; }
 h2 { font-size: 20px; }

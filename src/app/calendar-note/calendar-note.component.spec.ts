@@ -1,6 +1,7 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconModule } from '@angular/material/icon';
 import { ToastrModule } from 'ngx-toastr';
 
 import { Note } from '../model/note';
@@ -12,7 +13,7 @@ describe('CalendarNoteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DragDropModule, HttpClientTestingModule, ToastrModule.forRoot()],
+      imports: [DragDropModule, HttpClientTestingModule, MatIconModule, ToastrModule.forRoot()],
       declarations: [ CalendarNoteComponent ]
     })
     .compileComponents();

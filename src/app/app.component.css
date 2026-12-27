@@ -1,0 +1,61 @@
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 24px 80px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+}
+
+.reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.reminder-text {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reminder-due {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 992px) {
+  .with-form {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+
+  aside {
+    position: sticky;
+    top: 88px;
+    /* Trừ thanh trên và lề dưới của trang, để cuộn hết trang form vẫn không bị che */
+    max-height: calc(100vh - 168px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 991px) {
+  aside {
+    order: -1;
+  }
+
+  .with-form aside {
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 575px) {
+  .page {
+    padding: 16px 12px 80px;
+  }
+}

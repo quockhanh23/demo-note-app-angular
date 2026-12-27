@@ -1,15 +1,64 @@
+:host {
+  display: block;
+  scroll-margin-top: 88px;
+}
+
+.panel {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  margin-bottom: 4px;
+  color: #444c5b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
 .swatch {
-  width: 28px;
-  height: 28px;
-  margin-right: 6px;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
   padding: 0;
-  border: 1px solid #adb5bd;
+  border: 1px solid rgba(31, 36, 48, 0.2);
   border-radius: 50%;
   background: #fff;
 }
 
 .swatch.selected {
-  box-shadow: 0 0 0 2px #343a40;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent);
+}
+
+/* Nút luôn nằm trong tầm nhìn; nền lấy theo màu của ghi chú */
+fieldset {
+  background: inherit;
+}
+
+.buttons {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 -18px -18px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+  background: inherit;
 }
 
 .preview {

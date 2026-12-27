@@ -1,8 +1,8 @@
-<div class="d-flex align-items-center mb-2">
-  <h2 class="h5 mb-0 mr-auto">Tháng {{ month | date:'M/yyyy' }}</h2>
-  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="move(-1)" aria-label="Tháng trước">‹</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm mx-1" (click)="goToday()">Hôm nay</button>
-  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="move(1)" aria-label="Tháng sau">›</button>
+<div class="bar">
+  <h2>Tháng {{ month | date:'M/yyyy' }}</h2>
+  <button type="button" class="icon-btn" (click)="move(-1)" aria-label="Tháng trước"><mat-icon>chevron_left</mat-icon></button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goToday()">Hôm nay</button>
+  <button type="button" class="icon-btn" (click)="move(1)" aria-label="Tháng sau"><mat-icon>chevron_right</mat-icon></button>
 </div>
 
 <div class="grid" cdkDropListGroup>

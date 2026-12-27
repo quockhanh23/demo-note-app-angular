@@ -1,35 +1,30 @@
-<app-header></app-header>
-<div class="container-fluid py-3">
-  <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning d-flex flex-wrap align-items-center py-2" role="alert">
-    <span class="mr-auto text-break">
-      Nhắc hạn: <strong>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}</strong>,
-      hạn chót {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
+<app-header [mode]="mode" (modeChange)="setMode($event)" [canCreate]="!form.opened" (create)="form.showCreateForm()"></app-header>
+<main class="page">
+  <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning reminder" role="alert">
+    <mat-icon>notifications_active</mat-icon>
+    <span class="reminder-text">
+      <strong>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}</strong>
+      <span class="reminder-due">Hạn chót {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}</span>
     </span>
-    <span class="small mx-2">Nhắc lại sau</span>
+    <span class="small">Nhắc lại sau</span>
     <div class="btn-group btn-group-sm">
       <button *ngFor="let option of snoozeOptions" type="button" class="btn btn-outline-dark"
               (click)="snooze(note, option.until())">{{ option.name }}</button>
     </div>
-    <button type="button" class="btn btn-sm btn-outline-dark mx-2" (click)="openReminder(note)">Mở</button>
-    <button type="button" class="btn btn-sm btn-outline-dark" (click)="dismissReminder(note)">Đã xem</button>
+    <button type="button" class="btn btn-sm btn-outline-dark" (click)="openReminder(note)">Mở</button>
+    <button type="button" class="btn btn-sm btn-dark" (click)="dismissReminder(note)">Đã xem</button>
   </div>
 
-  <div class="row">
-    <div class="col-lg-8 order-2 order-lg-1">
-      <div class="btn-group btn-group-sm mb-3">
-        <button type="button" class="btn btn-outline-dark" [class.active]="mode === 'list'"
-                (click)="mode = 'list'">Danh sách</button>
-        <button type="button" class="btn btn-outline-dark" [class.active]="mode === 'calendar'"
-                (click)="mode = 'calendar'">Lịch</button>
-      </div>
+  <div class="layout" [class.with-form]="form.opened">
+    <div class="main">
       <app-list-note [hidden]="mode !== 'list'" [editingId]="form.editingId" (edit)="editById($event.id)"
                      (statsChange)="stats = $event" (closed)="dismissReminders($event)"></app-list-note>
       <app-calendar-note *ngIf="mode === 'calendar'" [editingId]="form.editingId" (edit)="editById($event)"
                          (moved)="onMoved($event)"
                          (pick)="form.createOn($event)"></app-calendar-note>
     </div>
-    <div class="col-lg-4 order-1 order-lg-2 mb-3">
+    <aside>
       <app-create-note #form [types]="stats?.types || []" (saved)="onSaved($event)"></app-create-note>
-    </div>
+    </aside>
   </div>
-</div>
+</main>

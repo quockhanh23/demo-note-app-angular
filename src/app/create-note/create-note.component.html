@@ -1,6 +1,5 @@
-<button *ngIf="!opened" (click)="showCreateForm()" mat-flat-button color="accent">Tạo ghi chú</button>
-<form *ngIf="opened" class="card card-body" [style.background]="note.color" (ngSubmit)="save(due.validity.badInput)">
-  <h2 class="h5">{{ editingId === null ? 'Ghi chú mới' : 'Sửa ghi chú' }}</h2>
+<form *ngIf="opened" class="panel" [style.background]="note.color" (ngSubmit)="save(due.validity.badInput)">
+  <h2>{{ editingId === null ? 'Ghi chú mới' : 'Sửa ghi chú' }}</h2>
 
   <fieldset [disabled]="saving">
     <div class="form-group">
@@ -30,7 +29,7 @@
         <input class="form-control form-control-sm" maxlength="500" [(ngModel)]="item.content" aria-label="Đầu việc"
                (keydown.enter)="$event.preventDefault(); newItemInput.focus()"
                [ngModelOptions]="{standalone: true}">
-        <button mat-icon-button type="button" (click)="removeItem(i)" aria-label="Xóa đầu việc">
+        <button type="button" class="icon-btn" (click)="removeItem(i)" aria-label="Xóa đầu việc">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -89,11 +88,11 @@
       </label>
     </div>
 
-    <div>
-      <button mat-raised-button color="primary" type="submit" class="mr-2" [disabled]="saving">
+    <div class="buttons">
+      <button type="button" class="btn btn-outline-secondary" (click)="closeCreateForm()">Đóng</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">
         {{ editingId === null ? 'Tạo ngay' : 'Lưu' }}
       </button>
-      <button (click)="closeCreateForm()" mat-raised-button color="warn" type="button">Đóng</button>
     </div>
   </fieldset>
 </form>

@@ -1,5 +1,18 @@
 // Chỉ những phần Bootstrap đang dùng; cần thêm phần nào (modal, tables...) thì import ở đây.
 @import "bootstrap/scss/functions";
+$primary: #4453c9;
+$danger: #c9372c;
+$body-bg: #f5f6f8;
+$body-color: #1f2430;
+$text-muted: #5f6878;
+$border-color: #dfe3ea;
+$input-border-color: #d3d8e1;
+$border-radius: 8px;
+$border-radius-sm: 7px;
+$border-radius-lg: 12px;
+$enable-shadows: false;
+$btn-font-weight: 500;
+$font-family-sans-serif: Roboto, "Helvetica Neue", sans-serif;
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/root";

@@ -7,7 +7,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ListNoteComponent } from './list-note/list-note.component';
 import { CreateNoteComponent } from './create-note/create-note.component';
 import {DragDropModule} from "@angular/cdk/drag-drop";
-import {MatButtonModule} from "@angular/material/button";
 import { HeaderComponent } from './header/header.component';
 import {MatIconModule} from "@angular/material/icon";
 import {FormsModule} from "@angular/forms";
@@ -30,7 +29,6 @@ import { TimeoutInterceptor } from './service/timeout.interceptor';
     ToastrModule.forRoot({positionClass: 'toast-bottom-left', timeOut: 3000, maxOpened: 2, autoDismiss: true}),
     BrowserAnimationsModule,
     DragDropModule,
-    MatButtonModule,
     MatIconModule,
     FormsModule,
     HttpClientModule,

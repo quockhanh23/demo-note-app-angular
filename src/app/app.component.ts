@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
 import { CalendarNoteComponent } from './calendar-note/calendar-note.component';
 import { CreateNoteComponent } from './create-note/create-note.component';
+import { ViewMode } from './header/header.component';
 import { ListNoteComponent } from './list-note/list-note.component';
 import { Note, NoteStats, SNOOZE_OPTIONS } from './model/note';
 import { NoteService } from './service/note.service';
@@ -21,13 +22,15 @@ export class AppComponent implements OnInit, OnDestroy {
 
   readonly snoozeOptions = SNOOZE_OPTIONS;
   title = 'NoteApp_FE';
-  mode: 'list' | 'calendar' = 'list';
+  mode: ViewMode = 'list';
   stats?: NoteStats;
   reminders: Note[] = [];
   private subscription = new Subscription();
+  /** Vị trí cuộn của từng chế độ xem. */
+  private scrollTops: Record<ViewMode, number> = {list: 0, calendar: 0};
 
   constructor(private noteService: NoteService, private reminderService: ReminderService,
-              private toastr: ToastrService) {
+              private toastr: ToastrService, private changeDetector: ChangeDetectorRef) {
   }
 
   ngOnInit(): void {
@@ -39,6 +42,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
+  }
+
+  /** Trả lại vị trí cuộn cũ của chế độ xem, thay vì dùng chung một vị trí cho hai trang dài ngắn khác nhau. */
+  setMode(mode: ViewMode) {
+    if (mode === this.mode) {
+      return;
+    }
+    this.scrollTops[this.mode] = window.scrollY;
+    this.mode = mode;
+    this.changeDetector.detectChanges();
+    window.scrollTo(0, this.scrollTops[mode]);
   }
 
   onSaved(note: Note) {

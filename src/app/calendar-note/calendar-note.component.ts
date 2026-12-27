@@ -56,7 +56,8 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
       this.now = Date.now();
       this.changeDetector.markForCheck();
     }));
-    this.reload();
+    // Vẽ khung lịch ngay, không để trang co lại rồi giãn ra khi dữ liệu về
+    this.show();
   }
 
   ngOnDestroy(): void {

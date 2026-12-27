@@ -1,70 +1,51 @@
-<ul class="nav nav-tabs mb-3">
-  <li class="nav-item">
-    <button type="button" class="nav-link" [class.active]="filter.view === 'ACTIVE'" (click)="setView('ACTIVE')">
-      Ghi chú <span class="badge badge-secondary">{{ stats?.active }}</span>
-    </button>
-  </li>
-  <li class="nav-item">
-    <button type="button" class="nav-link" [class.active]="filter.view === 'ARCHIVED'" (click)="setView('ARCHIVED')">
-      Lưu trữ <span class="badge badge-secondary">{{ stats?.archived }}</span>
-    </button>
-  </li>
-  <li class="nav-item">
-    <button type="button" class="nav-link" [class.active]="filter.view === 'TRASH'" (click)="setView('TRASH')">
-      Thùng rác <span class="badge badge-secondary">{{ stats?.trash }}</span>
-    </button>
-  </li>
-</ul>
+<div class="views">
+  <button type="button" [class.active]="filter.view === 'ACTIVE'" (click)="setView('ACTIVE')">
+    Ghi chú <span class="count">{{ stats?.active }}</span>
+  </button>
+  <button type="button" [class.active]="filter.view === 'ARCHIVED'" (click)="setView('ARCHIVED')">
+    Lưu trữ <span class="count">{{ stats?.archived }}</span>
+  </button>
+  <button type="button" [class.active]="filter.view === 'TRASH'" (click)="setView('TRASH')">
+    Thùng rác <span class="count">{{ stats?.trash }}</span>
+  </button>
+</div>
 
-<p *ngIf="stats && filter.view === 'ACTIVE'" class="text-muted small">
-  {{ stats.pinned }} đã ghim · {{ stats.completed }} hoàn thành · {{ stats.upcoming }} sắp đến hạn ·
-  <span [class.text-danger]="stats.overdue">{{ stats.overdue }} quá hạn</span> ·
-  {{ stats.checklistDone }}/{{ stats.checklistTotal }} đầu việc đã xong
-</p>
-
-<div class="form-row">
-  <div class="col-md-4 mb-2">
+<div class="filters">
+  <div class="search">
+    <mat-icon class="icon-sm">search</mat-icon>
     <input type="search" class="form-control form-control-sm" placeholder="Tìm ghi chú" aria-label="Tìm ghi chú"
            [(ngModel)]="filter.keyword" (ngModelChange)="onKeyword()">
   </div>
-  <div class="col-6 col-md-2 mb-2">
-    <select class="form-control form-control-sm" aria-label="Loại" [(ngModel)]="filter.type"
-            (ngModelChange)="applyFilter()">
-      <option value="">Mọi loại</option>
-      <option *ngFor="let type of typeOptions; trackBy: trackByName" [value]="type.name">{{ type.name }} ({{ type.count }})</option>
-    </select>
-  </div>
-  <div class="col-6 col-md-2 mb-2">
-    <select class="form-control form-control-sm" aria-label="Hạn chót" [(ngModel)]="filter.due"
-            (ngModelChange)="applyFilter()">
-      <option value="">Mọi hạn</option>
-      <option value="UPCOMING">Sắp đến hạn</option>
-      <option value="OVERDUE">Quá hạn</option>
-    </select>
-  </div>
-  <div class="col-6 col-md-2 mb-2">
-    <select class="form-control form-control-sm" aria-label="Trạng thái" [(ngModel)]="filter.completed"
-            (ngModelChange)="applyFilter()">
-      <option value="">Mọi trạng thái</option>
-      <option value="false">Chưa xong</option>
-      <option value="true">Hoàn thành</option>
-    </select>
-  </div>
-  <div class="col-6 col-md-2 mb-2">
-    <select class="form-control form-control-sm" aria-label="Sắp xếp" [(ngModel)]="filter.sort"
-            (ngModelChange)="applyFilter()">
-      <option value="MANUAL">Tự sắp xếp</option>
-      <option value="NEWEST">Mới nhất</option>
-      <option value="OLDEST">Cũ nhất</option>
-      <option value="NAME">Tiêu đề</option>
-    </select>
-  </div>
+  <select class="form-control form-control-sm" aria-label="Loại" [(ngModel)]="filter.type"
+          (ngModelChange)="applyFilter()">
+    <option value="">Mọi loại</option>
+    <option *ngFor="let type of typeOptions; trackBy: trackByName" [value]="type.name">{{ type.name }} ({{ type.count }})</option>
+  </select>
+  <select class="form-control form-control-sm" aria-label="Hạn chót" [(ngModel)]="filter.due"
+          (ngModelChange)="applyFilter()">
+    <option value="">Mọi hạn</option>
+    <option value="UPCOMING">Sắp đến hạn</option>
+    <option value="OVERDUE">Quá hạn</option>
+  </select>
+  <select class="form-control form-control-sm" aria-label="Trạng thái" [(ngModel)]="filter.completed"
+          (ngModelChange)="applyFilter()">
+    <option value="">Mọi trạng thái</option>
+    <option value="false">Chưa xong</option>
+    <option value="true">Hoàn thành</option>
+  </select>
+  <select class="form-control form-control-sm" aria-label="Sắp xếp" [(ngModel)]="filter.sort"
+          (ngModelChange)="applyFilter()">
+    <option value="MANUAL">Tự sắp xếp</option>
+    <option value="NEWEST">Mới nhất</option>
+    <option value="OLDEST">Cũ nhất</option>
+    <option value="NAME">Tiêu đề</option>
+  </select>
 </div>
 
-<div class="mb-3">
+<div class="tags">
   <ng-container *ngIf="filter.view === 'ACTIVE'">
     <button *ngFor="let tag of tagOptions; trackBy: trackByName" type="button" class="tag" [class.selected]="filter.tag === tag.name"
-            (click)="filterTag(tag.name)">#{{ tag.name }} ({{ tag.count }})</button>
+            (click)="filterTag(tag.name)">#{{ tag.name }} <span>{{ tag.count }}</span></button>
   </ng-container>
   <button *ngIf="filtering" type="button" class="btn btn-link btn-sm" (click)="clearFilter()">Xóa bộ lọc</button>
   <button *ngIf="filter.view === 'TRASH' && stats?.trash" type="button" class="btn btn-outline-danger btn-sm"
@@ -76,96 +57,117 @@
   <button type="button" class="btn btn-sm btn-outline-danger ml-2" (click)="reload()">Thử lại</button>
 </p>
 
-<p *ngIf="page && !page.totalElements" class="text-muted text-center py-5">
-  {{ filtering ? 'Không có ghi chú phù hợp.' : 'Chưa có ghi chú nào.' }}
-</p>
+<div *ngIf="page && !page.totalElements" class="empty">
+  <mat-icon>{{ filtering ? 'search_off' : filter.view === 'TRASH' ? 'delete_outline' : 'note_add' }}</mat-icon>
+  <p>{{ filtering ? 'Không có ghi chú phù hợp.' : 'Chưa có ghi chú nào.' }}</p>
+</div>
 
-<div *ngIf="page?.content?.length" class="d-flex flex-wrap align-items-center mb-2 small">
-  <label class="mb-1 mr-3">
+<div *ngIf="page?.content?.length" class="summary" [class.selecting]="selectedNotes.length">
+  <label>
     <input type="checkbox" [checked]="allSelected" [indeterminate]="selectedNotes.length && !allSelected"
            (change)="toggleAll()"> Chọn cả trang
   </label>
-  <fieldset *ngIf="selectedNotes.length" class="bulk d-flex flex-wrap align-items-center mb-1" [disabled]="isBusy(selectedNotes)">
-    <strong class="mr-2">Đã chọn {{ selectedNotes.length }}</strong>
+  <span *ngIf="stats && filter.view === 'ACTIVE' && !selectedNotes.length" class="stats">
+    {{ stats.pinned }} đã ghim · {{ stats.completed }} hoàn thành · {{ stats.upcoming }} sắp đến hạn ·
+    <span [class.text-danger]="stats.overdue">{{ stats.overdue }} quá hạn</span> ·
+    {{ stats.checklistDone }}/{{ stats.checklistTotal }} đầu việc đã xong
+  </span>
+  <fieldset *ngIf="selectedNotes.length" class="bulk" [disabled]="isBusy(selectedNotes)">
+    <strong>Đã chọn {{ selectedNotes.length }}</strong>
     <ng-container *ngIf="filter.view !== 'TRASH'; else bulkTrash">
-      <button *ngIf="filter.view === 'ACTIVE'" type="button" class="action" (click)="bulk('ARCHIVE', selectedNotes)">Lưu trữ</button>
-      <button *ngIf="filter.view === 'ARCHIVED'" type="button" class="action" (click)="bulk('UNARCHIVE', selectedNotes)">Bỏ lưu trữ</button>
-      <button type="button" class="action text-danger" (click)="bulk('TRASH', selectedNotes)">Xóa</button>
-      <form class="d-flex ml-2" (ngSubmit)="bulk('ADD_TAGS', selectedNotes)">
+      <button *ngIf="filter.view === 'ACTIVE'" type="button" class="btn btn-sm btn-light" (click)="bulk('ARCHIVE', selectedNotes)">Lưu trữ</button>
+      <button *ngIf="filter.view === 'ARCHIVED'" type="button" class="btn btn-sm btn-light" (click)="bulk('UNARCHIVE', selectedNotes)">Bỏ lưu trữ</button>
+      <button type="button" class="btn btn-sm btn-light text-danger" (click)="bulk('TRASH', selectedNotes)">Xóa</button>
+      <form (ngSubmit)="bulk('ADD_TAGS', selectedNotes)">
         <input name="bulkTags" class="form-control form-control-sm" placeholder="Nhãn, cách nhau bằng dấu phẩy"
                aria-label="Nhãn cần gắn" [(ngModel)]="bulkTags">
-        <button type="submit" class="action text-nowrap">Gắn nhãn</button>
+        <button type="submit" class="btn btn-sm btn-light">Gắn nhãn</button>
       </form>
     </ng-container>
     <ng-template #bulkTrash>
-      <button type="button" class="action" (click)="bulk('RESTORE', selectedNotes)">Khôi phục</button>
-      <button type="button" class="action text-danger" (click)="bulk('DELETE', selectedNotes)">Xóa vĩnh viễn</button>
+      <button type="button" class="btn btn-sm btn-light" (click)="bulk('RESTORE', selectedNotes)">Khôi phục</button>
+      <button type="button" class="btn btn-sm btn-light text-danger" (click)="bulk('DELETE', selectedNotes)">Xóa vĩnh viễn</button>
     </ng-template>
   </fieldset>
 </div>
 
 <ng-container *ngFor="let group of groups; trackBy: trackByKey">
-  <h2 *ngIf="group.title" class="h6 text-muted">{{ group.title }}</h2>
-  <div cdkDropList [cdkDropListDisabled]="!canDrag" (cdkDropListDropped)="drop($event, group.notes)" class="mb-3">
-    <article *ngFor="let note of group.notes; trackBy: trackById" cdkDrag cdkDragLockAxis="y" class="card note mb-2"
-             [style.background]="note.color">
-      <div class="card-body py-2 px-3">
-        <div class="d-flex align-items-start">
-          <input type="checkbox" class="select" [checked]="selected.has(note.id)" [disabled]="note.id === editingId"
-                 (change)="toggleSelected(note)" [attr.aria-label]="'Chọn ' + (note.name || 'ghi chú')">
-          <mat-icon *ngIf="canDrag" cdkDragHandle class="handle" title="Kéo để sắp xếp">drag_indicator</mat-icon>
-          <div class="flex-grow-1 text-wrap-any">
-            <h3 *ngIf="note.name" class="h6 mb-1" [class.done]="note.completed"
-                [appNoteText]="note.name" [keyword]="keyword"></h3>
-            <div *ngIf="note.content" class="content mb-1" [class.done]="note.completed"
-                 [appNoteText]="note.content" [keyword]="keyword" [markdown]="true"></div>
-          </div>
-          <span *ngIf="note.id === editingId" class="badge badge-info">Đang sửa</span>
-        </div>
+  <h2 *ngIf="group.title" class="group">{{ group.title }}</h2>
+  <div cdkDropList [cdkDropListDisabled]="!canDrag" (cdkDropListDropped)="drop($event, group.notes)" class="mb-4">
+    <article *ngFor="let note of group.notes; trackBy: trackById" cdkDrag cdkDragLockAxis="y" class="note"
+             [class.selected]="selected.has(note.id) && note.id !== editingId" [style.background]="note.color">
+      <div class="lead-in">
+        <input type="checkbox" class="select" [checked]="selected.has(note.id)" [disabled]="note.id === editingId"
+               (change)="toggleSelected(note)" [attr.aria-label]="'Chọn ' + (note.name || 'ghi chú')">
+        <mat-icon *ngIf="canDrag" cdkDragHandle class="handle icon-sm" title="Kéo để sắp xếp">drag_indicator</mat-icon>
+      </div>
 
-        <div *ngIf="note.checklist.length" class="my-1">
-          <div class="small text-muted">{{ doneCount(note) }}/{{ note.checklist.length }} đầu việc</div>
-          <label *ngFor="let item of note.checklist; trackBy: trackById" class="d-block mb-0 text-wrap-any">
+      <div class="body">
+        <h3 *ngIf="note.name" [class.done]="note.completed"
+            [appNoteText]="note.name" [keyword]="keyword"></h3>
+        <div *ngIf="note.content" class="content" [class.done]="note.completed"
+             [appNoteText]="note.content" [keyword]="keyword" [markdown]="true"></div>
+
+        <div *ngIf="note.checklist.length" class="checklist">
+          <div class="progress-row">
+            <span class="track"><span [style.width.%]="100 * doneCount(note) / note.checklist.length"></span></span>
+            {{ doneCount(note) }}/{{ note.checklist.length }}
+          </div>
+          <label *ngFor="let item of note.checklist; trackBy: trackById">
             <input type="checkbox" [checked]="item.done" [disabled]="note.deleted || note.id === editingId"
                    (change)="toggleItem(note, item)">
-            <span class="ml-1" [class.done]="item.done" [appNoteText]="item.content" [keyword]="keyword"></span>
+            <span [class.done]="item.done" [appNoteText]="item.content" [keyword]="keyword"></span>
           </label>
         </div>
 
-        <div class="small text-muted">
-          <span *ngIf="note.type" class="badge badge-light border mr-1">{{ note.type }}</span>
-          <span *ngFor="let tag of note.tags" class="mr-1">#{{ tag }}</span>
-          <span *ngIf="note.endDate" class="mr-2" [class.text-danger]="isOverdue(note)">
-            {{ isOverdue(note) ? 'Quá hạn' : 'Hạn' }} {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
-          </span>
-          <span *ngIf="note.repeatRule" class="mr-2">Lặp {{ repeatLabel(note) | lowercase }}</span>
-          <span *ngIf="note.remindBefore !== null && !note.completed" class="mr-2">Có nhắc</span>
-          <span *ngIf="note.deleteAt; else created">Đã xóa {{ note.deleteAt | date:'dd/MM/yyyy HH:mm' }}</span>
-          <ng-template #created>
-            <span *ngIf="note.createAt">Tạo {{ note.createAt | date:'dd/MM/yyyy HH:mm' }}</span>
-          </ng-template>
-        </div>
+        <div class="foot">
+          <div class="meta">
+            <span *ngIf="note.id === editingId" class="chip editing">Đang sửa</span>
+            <span *ngIf="note.endDate" class="chip" [class.overdue]="isOverdue(note)">
+              <mat-icon>schedule</mat-icon>{{ isOverdue(note) ? 'Quá hạn' : 'Hạn' }} {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+            <span *ngIf="note.repeatRule" class="chip"><mat-icon>repeat</mat-icon>Lặp {{ repeatLabel(note) | lowercase }}</span>
+            <span *ngIf="note.remindBefore !== null && !note.completed" class="chip"><mat-icon>notifications_none</mat-icon>Có nhắc</span>
+            <span *ngIf="note.type" class="chip">{{ note.type }}</span>
+            <span *ngFor="let tag of note.tags">#{{ tag }}</span>
+            <span *ngIf="note.deleteAt; else created">Đã xóa {{ note.deleteAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            <ng-template #created>
+              <span *ngIf="note.createAt">Tạo {{ note.createAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </ng-template>
+          </div>
 
-        <fieldset class="text-right" [disabled]="note.id === editingId || busyIds.has(note.id)">
-          <ng-container *ngIf="!note.deleted; else trashActions">
-            <button type="button" class="action" (click)="toggleCompleted(note)">
-              {{ note.completed ? 'Mở lại' : 'Hoàn thành' }}
-            </button>
-            <button type="button" class="action" (click)="togglePinned(note)">
-              {{ note.pinned ? 'Bỏ ghim' : 'Ghim' }}
-            </button>
-            <button type="button" class="action"
-                    (click)="patch(note, {archived: !note.archived}, note.archived ? 'Đã bỏ lưu trữ' : 'Đã lưu trữ')">
-              {{ note.archived ? 'Bỏ lưu trữ' : 'Lưu trữ' }}
-            </button>
-            <button type="button" class="action" (click)="edit.emit(note)">Sửa</button>
-            <button type="button" class="action text-danger" (click)="moveToTrash(note)">Xóa</button>
-          </ng-container>
-          <ng-template #trashActions>
-            <button type="button" class="action" (click)="restore(note)">Khôi phục</button>
-            <button type="button" class="action text-danger" (click)="deleteForever(note)">Xóa vĩnh viễn</button>
-          </ng-template>
-        </fieldset>
+          <fieldset class="actions" [disabled]="note.id === editingId || busyIds.has(note.id)">
+            <ng-container *ngIf="!note.deleted; else trashActions">
+              <button type="button" class="icon-btn" [class.on]="note.completed" (click)="toggleCompleted(note)"
+                      [title]="note.completed ? 'Mở lại' : 'Hoàn thành'" [attr.aria-label]="note.completed ? 'Mở lại' : 'Hoàn thành'">
+                <mat-icon>{{ note.completed ? 'check_circle' : 'check_circle_outline' }}</mat-icon>
+              </button>
+              <button type="button" class="icon-btn" [class.on]="note.pinned" (click)="togglePinned(note)"
+                      [title]="note.pinned ? 'Bỏ ghim' : 'Ghim'" [attr.aria-label]="note.pinned ? 'Bỏ ghim' : 'Ghim'">
+                <mat-icon>push_pin</mat-icon>
+              </button>
+              <button type="button" class="icon-btn" [title]="note.archived ? 'Bỏ lưu trữ' : 'Lưu trữ'"
+                      [attr.aria-label]="note.archived ? 'Bỏ lưu trữ' : 'Lưu trữ'"
+                      (click)="patch(note, {archived: !note.archived}, note.archived ? 'Đã bỏ lưu trữ' : 'Đã lưu trữ')">
+                <mat-icon>{{ note.archived ? 'unarchive' : 'archive' }}</mat-icon>
+              </button>
+              <button type="button" class="icon-btn" title="Sửa" aria-label="Sửa" (click)="edit.emit(note)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button type="button" class="icon-btn danger" title="Xóa" aria-label="Xóa" (click)="moveToTrash(note)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </ng-container>
+            <ng-template #trashActions>
+              <button type="button" class="icon-btn" title="Khôi phục" aria-label="Khôi phục" (click)="restore(note)">
+                <mat-icon>restore_from_trash</mat-icon>
+              </button>
+              <button type="button" class="icon-btn danger" title="Xóa vĩnh viễn" aria-label="Xóa vĩnh viễn" (click)="deleteForever(note)">
+                <mat-icon>delete_forever</mat-icon>
+              </button>
+            </ng-template>
+          </fieldset>
+        </div>
       </div>
     </article>
   </div>
@@ -174,7 +176,7 @@
 <div *ngIf="page && page.totalPages > 1" class="d-flex justify-content-center align-items-center">
   <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page.number === 0"
           (click)="goTo(page.number - 1)">Trước</button>
-  <span class="mx-3">Trang {{ page.number + 1 }}/{{ page.totalPages }}</span>
+  <span class="mx-3 small">Trang {{ page.number + 1 }}/{{ page.totalPages }}</span>
   <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page.number + 1 >= page.totalPages"
           (click)="goTo(page.number + 1)">Sau</button>
 </div>

@@ -9,7 +9,7 @@ import { NoteService } from '../service/note.service';
 @Component({
   selector: 'app-list-note',
   templateUrl: './list-note.component.html',
-  styleUrls: ['./list-note.component.css'],
+  styleUrls: ['./list-note.component.css', './note-card.css'],
   // Gõ trong form không phải tính lại cả danh sách
   changeDetection: ChangeDetectionStrategy.OnPush
 })

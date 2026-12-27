@@ -1,0 +1,155 @@
+.note {
+  display: flex;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.note.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.lead-in {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 24px;
+  margin-right: 10px;
+}
+
+.handle {
+  margin-left: 6px;
+  color: #98a1b0;
+  cursor: grab;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.content {
+  max-height: 12em;
+  overflow: auto;
+  font-size: 0.9375rem;
+}
+
+.content:not(.markdown) {
+  white-space: pre-wrap;
+}
+
+.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.checklist {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+}
+
+.checklist label {
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 2px;
+}
+
+.checklist input {
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.track {
+  width: 120px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(31, 36, 48, 0.12);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: #444c5b;
+  background: rgba(31, 36, 48, 0.06);
+}
+
+.chip .mat-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  font-size: 14px;
+}
+
+.chip.overdue {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.chip.editing {
+  color: #fff;
+  background: var(--accent);
+}
+
+.actions {
+  margin: 0 -6px -4px auto;
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--shadow-lg);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating, .cdk-drop-list-dragging .note:not(.cdk-drag-placeholder) {
+  transition: transform 200ms;
+}

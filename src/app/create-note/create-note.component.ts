@@ -29,6 +29,10 @@ export class CreateNoteComponent {
   private original = '';
   /** Nút đã mở form, để trả lại vị trí bàn phím khi đóng. */
   private opener: HTMLElement | null = null;
+  /** Phần tử đang chọn lúc bấm lưu, để trả lại nếu lưu lỗi. */
+  private submitter: HTMLElement | null = null;
+  /** Vị trí cuộn trước khi mở form, dùng khi form nằm ở đầu trang. */
+  private returnTo: number | null = null;
   /** Bản của ghi chú lúc mở form, để biết nơi khác đã sửa hay chưa. */
   private revision: number | null = null;
 
@@ -113,7 +117,21 @@ export class CreateNoteComponent {
     if (request.remindBefore !== null) {
       this.reminderService.requestPermission();
     }
+    this.submitter = document.activeElement as HTMLElement | null;
     this.send(request, this.revision);
+  }
+
+  /** Đã sang chế độ xem khác nên vị trí cuộn cũ không còn đúng. */
+  forgetScroll() {
+    this.returnTo = null;
+  }
+
+  /** Các ô bị khóa trong lúc lưu nên trình duyệt bỏ chọn ô đang gõ. */
+  private restoreFocus() {
+    this.changeDetector.detectChanges();
+    if (document.activeElement === document.body) {
+      this.submitter?.focus({preventScroll: true});
+    }
   }
 
   private send(request: NoteRequest, revision: number | null) {
@@ -124,7 +142,12 @@ export class CreateNoteComponent {
     result.subscribe({
       next: note => {
         this.saving = false;
-        this.toastr.success(this.editingId === null ? 'Đã tạo ghi chú' : 'Đã lưu ghi chú');
+        const created = this.editingId === null;
+        this.toastr.success(created ? 'Đã tạo ghi chú' : 'Đã lưu ghi chú');
+        if (created) {
+          // Ghi chú mới nằm đầu danh sách nên ở lại đó
+          this.forgetScroll();
+        }
         this.close();
         this.saved.emit(note);
       },
@@ -134,15 +157,21 @@ export class CreateNoteComponent {
           // Không đồng ý thì form vẫn mở, người dùng còn chép lại được phần mình viết
           if (confirm('Ghi chú vừa được thay đổi ở nơi khác. Lưu đè bằng bản của bạn?')) {
             this.send(request, null);
+          } else {
+            this.restoreFocus();
           }
           return;
         }
         this.toastr.error(this.noteService.errorMessage(error));
+        this.restoreFocus();
       }
     });
   }
 
   private open(id: number | null, note: NoteRequest) {
+    // Form đang mở thì nó đẩy danh sách xuống, trừ đi để ra vị trí khi đóng
+    const height = this.element.nativeElement.offsetHeight;
+    this.returnTo = window.matchMedia('(max-width: 991px)').matches ? Math.max(0, window.scrollY - height) : null;
     this.editingId = id;
     this.note = note;
     this.tagText = note.tags.join(', ');
@@ -156,6 +185,7 @@ export class CreateNoteComponent {
     if (!element.contains(document.activeElement)) {
       this.opener = document.activeElement as HTMLElement | null;
     }
+    this.keepInPlace(this.opener);
     this.changeDetector.detectChanges();
     element.scrollIntoView({block: 'nearest'});
     // Màn hình cảm ứng thì không, vì bàn phím ảo sẽ bật lên che mất form
@@ -167,14 +197,37 @@ export class CreateNoteComponent {
   private close() {
     this.opened = false;
     this.editingId = null;
-    const opener = this.opener;
+    const {opener, returnTo} = this;
     this.opener = null;
+    this.returnTo = null;
+    if (returnTo === null) {
+      this.keepInPlace(opener);
+    }
     // Đợi vẽ lại xong, vì nút mở form đang bị ẩn hoặc khóa
     setTimeout(() => {
+      if (returnTo !== null) {
+        window.scrollTo(0, returnTo);
+      }
       if (document.activeElement === document.body) {
         opener?.focus({preventScroll: true});
       }
     });
+  }
+
+  /** Trên màn hình rộng, danh sách co giãn khi form mở và đóng; giữ ghi chú đang sửa ở yên một chỗ. */
+  private keepInPlace(element: HTMLElement | null) {
+    if (!element || this.returnTo !== null) {
+      return;
+    }
+    const top = element.getBoundingClientRect().top;
+    // Chỉ khi nó đang trong tầm nhìn; người dùng có thể đã cuộn đi chỗ khác
+    if (top >= 0 && top <= window.innerHeight) {
+      setTimeout(() => {
+        if (element.isConnected) {
+          window.scrollBy(0, element.getBoundingClientRect().top - top);
+        }
+      });
+    }
   }
 
   private canReplace(): boolean {

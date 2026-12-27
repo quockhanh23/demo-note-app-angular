@@ -54,6 +54,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     this.scrollTops[this.mode] = window.scrollY;
     this.mode = mode;
+    this.form.forgetScroll();
     this.changeDetector.detectChanges();
     window.scrollTo(0, this.scrollTops[mode]);
   }

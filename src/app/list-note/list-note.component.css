@@ -96,20 +96,6 @@
   background: var(--accent);
 }
 
-.empty {
-  padding: 56px 0;
-  color: var(--muted);
-  text-align: center;
-}
-
-.empty app-icon {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 8px;
-  font-size: 44px;
-  opacity: 0.5;
-}
-
 .summary, .bulk, .bulk form {
   display: flex;
   flex-wrap: wrap;
@@ -147,6 +133,15 @@
   box-shadow: var(--shadow);
 }
 
+/* Thanh này tự dính theo trang nên chọn nút trong đó không cần cuộn; các thẻ thì phải chừa thêm chỗ cho nó */
+.selecting button, .selecting input {
+  scroll-margin-top: 0;
+}
+
+.selecting ~ div button, .selecting ~ div input {
+  scroll-margin-top: 136px;
+}
+
 .stats {
   color: var(--muted);
 }
@@ -169,21 +164,11 @@
   white-space: nowrap;
 }
 
-.undo {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
-  z-index: 1000;
-  transform: translateX(-50%);
-}
-
-.undo-bar {
-  padding: 8px 8px 8px 16px;
-  border-radius: 10px;
-  color: #fff;
-  background: #1f2430;
-  box-shadow: var(--shadow-lg);
-  white-space: nowrap;
+.group {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* Ở màn hình nhỏ thanh trên cuộn theo trang */

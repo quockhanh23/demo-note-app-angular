@@ -123,6 +123,13 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     return this.tagOptions.length > ListNoteComponent.MAX_TAGS;
   }
 
+  /** Giữ phím Enter chỉ tính là bấm một lần. */
+  ignoreRepeat(event: KeyboardEvent) {
+    if (event.repeat) {
+      event.preventDefault();
+    }
+  }
+
   isBusy(notes: Note[]): boolean {
     return notes.some(note => this.busyIds.has(note.id));
   }
@@ -369,7 +376,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
 
   /** Nút bị khóa trong lúc chờ nên trình duyệt bỏ chọn nó; ghi lại để chọn lại sau. */
   private rememberFocus() {
-    const button = document.activeElement;
+    // Bấm bằng chuột thì không, kẻo nhấn phím cách để cuộn trang lại thành bấm nút
+    const button = document.querySelector(':focus-visible');
     const article = button?.closest<HTMLElement>('article');
     const buttons = article?.querySelectorAll('.actions button');
     const index = buttons ? Array.from(buttons).indexOf(button!) : -1;
@@ -378,7 +386,10 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       : undefined;
   }
 
-  /** Chọn lại nút vừa bấm; ghi chú đã rời danh sách thì chọn ghi chú thế chỗ nó. */
+  /**
+   * Chọn lại nút vừa bấm. Ghi chú đã rời danh sách thì chọn ô đánh dấu của ghi chú thế chỗ nó,
+   * không chọn nút để bấm lần nữa không xóa nhầm.
+   */
   private restoreFocus() {
     const last = this.lastAction;
     this.lastAction = undefined;
@@ -387,9 +398,11 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     }
     this.changeDetector.detectChanges();
     const articles = this.articles();
-    const article = articles.find(item => item.dataset['id'] === last.noteId)
-      || articles[Math.min(last.note, articles.length - 1)];
-    article?.querySelectorAll<HTMLElement>('.actions button')[last.button]?.focus({preventScroll: true});
+    const article = articles.find(item => item.dataset['id'] === last.noteId);
+    const target = article
+      ? article.querySelectorAll<HTMLElement>('.actions button')[last.button]
+      : articles[Math.min(last.note, articles.length - 1)]?.querySelector<HTMLElement>('.select');
+    target?.focus({preventScroll: true});
   }
 
   /** Thực hiện thao tác rồi tải lại, kể cả khi lỗi, để màn hình khớp với dữ liệu thật. */

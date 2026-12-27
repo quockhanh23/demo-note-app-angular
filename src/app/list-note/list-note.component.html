@@ -145,7 +145,8 @@
             </ng-template>
           </div>
 
-          <fieldset class="actions" [disabled]="note.id === editingId || busyIds.has(note.id)">
+          <fieldset class="actions" [disabled]="note.id === editingId || busyIds.has(note.id)"
+                    (keydown.enter)="ignoreRepeat($any($event))">
             <ng-container *ngIf="!note.deleted; else trashActions">
               <button type="button" class="icon-btn" [class.on]="note.completed" (click)="toggleCompleted(note)"
                       [title]="note.completed ? 'Mở lại' : 'Hoàn thành'" [attr.aria-label]="note.completed ? 'Mở lại' : 'Hoàn thành'">

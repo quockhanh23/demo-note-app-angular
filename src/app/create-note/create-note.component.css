@@ -1,0 +1,13 @@
+.swatch {
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+  padding: 0;
+  border: 1px solid #adb5bd;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.swatch.selected {
+  box-shadow: 0 0 0 2px #343a40;
+}

@@ -2,7 +2,7 @@ import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { catchError, EMPTY, finalize, Subject, Subscription, switchMap } from 'rxjs';
+import { catchError, EMPTY, finalize, interval, Subject, Subscription, switchMap } from 'rxjs';
 import { Note } from '../model/note';
 import { NoteService } from '../service/note.service';
 
@@ -31,7 +31,7 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
   month = this.firstOfMonth(new Date());
   days: CalendarDay[] = [];
   now = Date.now();
-  /** Đang lưu hạn mới: tạm khóa kéo để các lần dời không chồng lên nhau. */
+  /** Đang lưu hạn mới: tạm khóa kéo và mở ghi chú, để không dời chồng hay sửa trên hạn cũ. */
   moving = false;
   /** Trên màn hình cảm ứng phải giữ một lúc mới kéo, để còn vuốt cuộn trang được. */
   readonly dragDelay = {touch: 300, mouse: 0};
@@ -52,6 +52,10 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
           return EMPTY;
         }));
     })).subscribe(notes => this.build(notes));
+    this.subscription.add(interval(30000).subscribe(() => {
+      this.now = Date.now();
+      this.changeDetector.markForCheck();
+    }));
     this.reload();
   }
 

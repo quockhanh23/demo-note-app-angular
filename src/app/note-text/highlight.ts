@@ -38,12 +38,20 @@ export function highlight(element: HTMLElement, keyword: string) {
     nodes.push(walker.currentNode as Text);
   }
   for (const node of nodes) {
-    // Từ cuối lên đầu để vị trí của những đoạn còn lại không đổi
-    for (const [start, end] of findMatches(node.data, keyword).reverse()) {
-      const range = document.createRange();
-      range.setStart(node, start);
-      range.setEnd(node, end);
-      range.surroundContents(document.createElement('mark'));
+    const matches = findMatches(node.data, keyword);
+    if (!matches.length) {
+      continue;
     }
+    // Dựng sẵn rồi thay một lần; chèn từng chỗ bằng Range làm treo trang khi có hàng nghìn chỗ khớp
+    const parts: (string | HTMLElement)[] = [];
+    let last = 0;
+    for (const [start, end] of matches) {
+      const mark = document.createElement('mark');
+      mark.textContent = node.data.slice(start, end);
+      parts.push(node.data.slice(last, start), mark);
+      last = end;
+    }
+    parts.push(node.data.slice(last));
+    node.replaceWith(...parts.filter(part => part !== ''));
   }
 }

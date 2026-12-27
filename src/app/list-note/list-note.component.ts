@@ -2,7 +2,7 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, map, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, interval, map, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { BulkAction, ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
 import { NoteService } from '../service/note.service';
 
@@ -73,6 +73,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       groupBy(item => item.key),
       mergeMap(group => group.pipe(concatMap(item => item.action)))
     ).subscribe());
+    this.subscriptions.add(interval(30000).subscribe(() => this.checkOverdue()));
     this.subscriptions.add(this.keyword$.pipe(debounceTime(300)).subscribe(() => this.applyFilter()));
     this.reload();
   }
@@ -273,6 +274,16 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   /** Giữ nguyên thẻ option khi tải lại, nếu không ô chọn sẽ mất giá trị đang chọn. */
   trackByName(_: number, item: NameCount) {
     return item.name;
+  }
+
+  /** Có ghi chú vừa quá hạn trong lúc trang đang mở: tải lại để nhãn và số liệu cùng đổi. */
+  private checkOverdue() {
+    const before = this.now;
+    this.now = Date.now();
+    if (this.page?.content.some(note => this.isOverdue(note) && new Date(note.endDate!).getTime() >= before)) {
+      this.changeDetector.markForCheck();
+      this.reload();
+    }
   }
 
   private offerUndo(notes: Note[]) {

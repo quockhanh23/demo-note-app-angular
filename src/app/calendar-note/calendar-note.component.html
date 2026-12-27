@@ -14,7 +14,7 @@
     <button *ngFor="let note of day.notes; trackBy: trackById" type="button" class="note"
             cdkDrag [cdkDragData]="note" [cdkDragDisabled]="moving || note.id === editingId" [cdkDragStartDelay]="dragDelay"
             [class.done]="note.completed" [class.overdue]="isOverdue(note)" [style.background]="note.color"
-            [disabled]="note.id === editingId" (click)="edit.emit(note.id)"
+            [disabled]="moving || note.id === editingId" (click)="edit.emit(note.id)"
             [title]="(note.endDate | date:'HH:mm') + ' ' + (note.name || note.content || 'Ghi chú')">
       {{ note.endDate | date:'HH:mm' }} {{ note.name || note.content || 'Ghi chú' }}
     </button>

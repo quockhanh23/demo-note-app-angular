@@ -47,7 +47,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.calendar?.reload();
   }
 
-  /** Lấy bản mới nhất trước khi sửa, vì lịch và lời nhắc có thể đã cũ. */
+  /** Lấy bản mới nhất trước khi sửa, vì dữ liệu đang hiện có thể đã cũ. */
   editById(id: number) {
     this.noteService.get(id).subscribe({
       next: note => {

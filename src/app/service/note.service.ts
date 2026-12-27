@@ -46,8 +46,9 @@ export class NoteService {
     return this.http.post<Note>(`${this.url}/create`, note);
   }
 
-  update(id: number, note: NoteRequest): Observable<Note> {
-    return this.http.put<Note>(`${this.url}/update`, note, {params: {id}});
+  /** Báo lỗi 412 nếu ghi chú đã khác bản revision; null là ghi đè luôn. */
+  update(id: number, note: NoteRequest, revision: number | null): Observable<Note> {
+    return this.http.put<Note>(`${this.url}/update`, {...note, revision}, {params: {id}});
   }
 
   patch(id: number, patch: NotePatch): Observable<Note> {

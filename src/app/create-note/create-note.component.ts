@@ -27,6 +27,8 @@ export class CreateNoteComponent {
   newItem = '';
   preview = false;
   private original = '';
+  /** Bản của ghi chú lúc mở form, để biết nơi khác đã sửa hay chưa. */
+  private revision: number | null = null;
 
   constructor(private noteService: NoteService, private toastr: ToastrService,
               private element: ElementRef<HTMLElement>, private reminderService: ReminderService) {
@@ -59,6 +61,7 @@ export class CreateNoteComponent {
       return;
     }
     const {name, content, type, color, endDate, remindBefore, repeatRule, pinned, tags, checklist} = note;
+    this.revision = note.revision;
     this.open(note.id, {
       name, content, type, color, endDate, remindBefore, repeatRule, pinned, tags,
       checklist: checklist.map(item => ({...item}))
@@ -102,10 +105,14 @@ export class CreateNoteComponent {
     if (request.remindBefore !== null) {
       this.reminderService.requestPermission();
     }
+    this.send(request, this.revision);
+  }
+
+  private send(request: NoteRequest, revision: number | null) {
     this.saving = true;
     const result = this.editingId === null
       ? this.noteService.create(request)
-      : this.noteService.update(this.editingId, request);
+      : this.noteService.update(this.editingId, request, revision);
     result.subscribe({
       next: note => {
         this.saving = false;
@@ -115,6 +122,13 @@ export class CreateNoteComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.saving = false;
+        if (error.status === 412) {
+          // Không đồng ý thì form vẫn mở, người dùng còn chép lại được phần mình viết
+          if (confirm('Ghi chú vừa được thay đổi ở nơi khác. Lưu đè bằng bản của bạn?')) {
+            this.send(request, null);
+          }
+          return;
+        }
         this.toastr.error(this.noteService.errorMessage(error));
       }
     });

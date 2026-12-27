@@ -49,6 +49,13 @@ describe('NoteTextDirective', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toMatch(/^unsafe:/);
   });
 
+  it('should highlight thousands of matches quickly', () => {
+    const start = performance.now();
+    const element = render('Việc **cần** làm '.repeat(5000), 'viec');
+    expect(element.querySelectorAll('mark').length).toBe(5000);
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+
   it('should not hide lines that look like link definitions', () => {
     expect(render('[Lan]: goidien\n\n[TODO]: https://example.com').textContent).toContain('[Lan]: goidien');
     expect(fixture.nativeElement.textContent).toContain('[TODO]: https://example.com');

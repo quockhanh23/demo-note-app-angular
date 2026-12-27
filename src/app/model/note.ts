@@ -22,6 +22,8 @@ export interface NoteRequest {
 
 export interface Note extends NoteRequest {
   id: number;
+  /** Tăng sau mỗi lần nội dung thay đổi. */
+  revision: number;
   createAt: string;
   editAt: string | null;
   deleteAt: string | null;

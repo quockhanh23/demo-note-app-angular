@@ -22,7 +22,7 @@
         <button type="button" class="btn btn-outline-dark" [class.active]="mode === 'calendar'"
                 (click)="mode = 'calendar'">Lịch</button>
       </div>
-      <app-list-note [hidden]="mode !== 'list'" [editingId]="form.editingId" (edit)="form.edit($event)"
+      <app-list-note [hidden]="mode !== 'list'" [editingId]="form.editingId" (edit)="editById($event.id)"
                      (statsChange)="stats = $event" (closed)="dismissReminders($event)"></app-list-note>
       <app-calendar-note *ngIf="mode === 'calendar'" [editingId]="form.editingId" (edit)="editById($event)"
                          (moved)="onMoved($event)"

@@ -8,9 +8,18 @@
       <input id="name" name="name" class="form-control" maxlength="500" [(ngModel)]="note.name">
     </div>
     <div class="form-group">
-      <label for="content">Nội dung</label>
-      <textarea id="content" name="content" class="form-control" placeholder="Viết ghi chú" rows="4"
+      <div class="d-flex justify-content-between">
+        <label for="content">Nội dung</label>
+        <button type="button" class="btn btn-link btn-sm p-0 mb-2" (click)="preview = !preview">
+          {{ preview ? 'Viết tiếp' : 'Xem trước' }}
+        </button>
+      </div>
+      <div *ngIf="preview" class="preview form-control" [appNoteText]="note.content" [markdown]="true"></div>
+      <textarea id="content" [hidden]="preview" name="content" class="form-control" placeholder="Viết ghi chú" rows="4"
                 maxlength="100000" [(ngModel)]="note.content"></textarea>
+      <small class="form-text text-muted">
+        Định dạng: **đậm**, *nghiêng*, - danh sách, `code`, [chữ](liên kết)
+      </small>
     </div>
 
     <div class="form-group">

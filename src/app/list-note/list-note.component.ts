@@ -2,8 +2,8 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
-import { ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
+import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, map, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { BulkAction, ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
 import { NoteService } from '../service/note.service';
 
 @Component({
@@ -25,8 +25,13 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   pageIndex = 0;
   groups: { key: string, title: string, notes: Note[] }[] = [];
   loadFailed = false;
-  /** Ghi chú vừa xóa, còn hoàn tác được. */
-  undoNote: Note | null = null;
+  /** Những ghi chú vừa xóa, còn hoàn tác được. */
+  undoNotes: Note[] = [];
+  /** Từ khóa của kết quả đang hiện, để tô sáng. */
+  keyword = '';
+  /** Những ghi chú được đánh dấu trên trang đang hiện. */
+  selected = new Set<number>();
+  bulkTags = '';
   typeOptions: NameCount[] = [];
   tagOptions: NameCount[] = [];
   now = Date.now();
@@ -47,12 +52,13 @@ export class ListNoteComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscriptions.add(this.load$.pipe(
-      switchMap(() => forkJoin({
+      map(() => this.filter.keyword.trim()),
+      switchMap(keyword => forkJoin({
         page: this.noteService.search(this.filter, this.pageIndex),
         stats: this.noteService.stats(),
         // stats đã có sẵn các loại của mục ACTIVE
         types: this.filter.view === 'ACTIVE' ? of(null) : this.noteService.types(this.filter.view)
-      }).pipe(catchError(error => {
+      }).pipe(map(result => ({...result, keyword})), catchError(error => {
         this.loadFailed = true;
         this.changeDetector.markForCheck();
         if (!this.pending) {
@@ -60,7 +66,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
         }
         return this.showError(error);
       })))
-    ).subscribe(({page, stats, types}) => this.show(page, stats, types ?? stats.types)));
+    ).subscribe(({page, stats, types, keyword}) => this.show(page, stats, types ?? stats.types, keyword)));
     this.subscriptions.add(this.actions$.pipe(
       groupBy(item => item.key),
       mergeMap(group => group.pipe(concatMap(item => item.action)))
@@ -83,6 +89,29 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     return !!(keyword.trim() || type || tag || due || completed);
   }
 
+  /** Bỏ qua ghi chú đang mở trong form. */
+  get selectedNotes(): Note[] {
+    return this.page?.content.filter(note => this.selected.has(note.id) && note.id !== this.editingId) || [];
+  }
+
+  get allSelected(): boolean {
+    return !!this.page?.content.every(note => this.selected.has(note.id) || note.id === this.editingId);
+  }
+
+  isBusy(notes: Note[]): boolean {
+    return notes.some(note => this.busyIds.has(note.id));
+  }
+
+  toggleSelected(note: Note) {
+    if (!this.selected.delete(note.id)) {
+      this.selected.add(note.id);
+    }
+  }
+
+  toggleAll() {
+    this.selected = this.allSelected ? new Set() : new Set(this.page?.content.map(note => note.id));
+  }
+
   reload() {
     this.load$.next();
   }
@@ -97,8 +126,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   applyFilter() {
-    this.pageIndex = 0;
-    this.reload();
+    this.goTo(0);
   }
 
   onKeyword() {
@@ -122,6 +150,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
 
   goTo(pageIndex: number) {
     this.pageIndex = pageIndex;
+    this.selected.clear();
+    this.changeDetector.markForCheck();
     this.reload();
   }
 
@@ -152,12 +182,14 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   moveToTrash(note: Note) {
-    this.run(this.noteService.moveToTrash(note.id).pipe(tap(() => this.offerUndo(note))), undefined, note);
+    this.run(this.noteService.moveToTrash(note.id).pipe(tap(() => this.offerUndo([note]))), undefined, note);
   }
 
   undo() {
-    if (this.undoNote) {
-      this.restore(this.undoNote);
+    if (this.undoNotes.length === 1) {
+      this.restore(this.undoNotes[0]);
+    } else {
+      this.bulk('RESTORE', this.undoNotes);
     }
   }
 
@@ -178,6 +210,32 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       this.closeUndo();
       this.run(this.noteService.emptyTrash(), 'Đã dọn thùng rác');
     }
+  }
+
+  bulk(action: BulkAction, notes: Note[]) {
+    if (!notes.length || (action === 'DELETE' && !confirm(`Xóa vĩnh viễn ${notes.length} ghi chú đã chọn?`))) {
+      return;
+    }
+    const tags = action === 'ADD_TAGS' ? this.bulkTags.split(',').map(tag => tag.trim()).filter(Boolean) : undefined;
+    if (tags && !tags.length) {
+      this.toastr.warning('Hãy nhập nhãn cần gắn');
+      return;
+    }
+    this.closeUndo();
+    const label = {
+      ARCHIVE: 'Đã lưu trữ', UNARCHIVE: 'Đã bỏ lưu trữ', TRASH: '', RESTORE: 'Đã khôi phục',
+      DELETE: 'Đã xóa vĩnh viễn', ADD_TAGS: 'Đã gắn nhãn cho'
+    }[action];
+    const request = this.noteService.bulk(notes.map(note => note.id), action, tags).pipe(tap(({updated}) => {
+      this.selected.clear();
+      this.bulkTags = '';
+      if (action === 'TRASH') {
+        this.offerUndo(notes);
+      } else {
+        this.toastr.success(`${label} ${updated} ghi chú`);
+      }
+    }));
+    this.run(request, undefined, undefined, notes);
   }
 
   isOverdue(note: Note): boolean {
@@ -205,21 +263,21 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     return item.name;
   }
 
-  private offerUndo(note: Note) {
+  private offerUndo(notes: Note[]) {
     this.closeUndo();
-    this.undoNote = note;
+    this.undoNotes = notes;
     this.undoTimer = window.setTimeout(() => {
-      this.undoNote = null;
+      this.undoNotes = [];
       this.changeDetector.markForCheck();
     }, 7000);
   }
 
   private closeUndo() {
     clearTimeout(this.undoTimer);
-    this.undoNote = null;
+    this.undoNotes = [];
   }
 
-  private show(page: NotePage, stats: NoteStats, types: NameCount[]) {
+  private show(page: NotePage, stats: NoteStats, types: NameCount[], keyword: string) {
     // Dữ liệu này có thể đã cũ; thao tác cuối cùng xong sẽ tải lại
     if (this.pending) {
       return;
@@ -232,6 +290,9 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     this.loadFailed = false;
     this.now = Date.now();
     this.page = page;
+    this.keyword = keyword;
+    // Ghi chú đã rời khỏi trang thì không còn được chọn
+    this.selected = new Set(page.content.map(note => note.id).filter(id => this.selected.has(id)));
     this.stats = stats;
     this.busyIds.clear();
     this.typeOptions = this.withSelected(types, this.filter.type);
@@ -247,11 +308,9 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   /** Thực hiện thao tác rồi tải lại, kể cả khi lỗi, để màn hình khớp với dữ liệu thật. */
-  private run(action: Observable<unknown>, message?: string, note?: Note) {
+  private run(action: Observable<unknown>, message?: string, note?: Note, busy = note ? [note] : []) {
     this.pending++;
-    if (note) {
-      this.busyIds.add(note.id);
-    }
+    busy.forEach(item => this.busyIds.add(item.id));
     this.actions$.next({key: note?.id ?? 0, action: action.pipe(
       tap(result => {
         if (message) {

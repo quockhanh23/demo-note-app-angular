@@ -31,7 +31,9 @@ export interface Note extends NoteRequest {
   completed: boolean;
 }
 
-export type NotePatch = Partial<Pick<Note, 'pinned' | 'archived' | 'completed'>> & { color?: string };
+export type NotePatch = Partial<Pick<Note, 'pinned' | 'archived' | 'completed'>> & { color?: string, endDate?: string };
+
+export type BulkAction = 'ARCHIVE' | 'UNARCHIVE' | 'TRASH' | 'RESTORE' | 'DELETE' | 'ADD_TAGS';
 
 export type NoteView = 'ACTIVE' | 'ARCHIVED' | 'TRASH';
 export type NoteSort = 'MANUAL' | 'NEWEST' | 'OLDEST' | 'NAME';
@@ -77,6 +79,15 @@ export const REMIND_OPTIONS = [
   {name: 'Trước 10 phút', value: 10},
   {name: 'Trước 1 giờ', value: 60},
   {name: 'Trước 1 ngày', value: 1440},
+];
+
+export const SNOOZE_OPTIONS = [
+  {name: '10 phút', until: () => new Date(Date.now() + 10 * 60000)},
+  {name: '1 giờ', until: () => new Date(Date.now() + 60 * 60000)},
+  {name: '9 giờ sáng mai', until: () => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9);
+  }},
 ];
 
 export const REPEAT_OPTIONS: { name: string, value: RepeatRule }[] = [

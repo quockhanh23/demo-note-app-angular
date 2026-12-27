@@ -5,12 +5,14 @@
   <button type="button" class="btn btn-outline-secondary btn-sm" (click)="move(1)" aria-label="Tháng sau">›</button>
 </div>
 
-<div class="grid">
+<div class="grid" cdkDropListGroup>
   <div *ngFor="let weekday of weekdays" class="weekday">{{ weekday }}</div>
-  <div *ngFor="let day of days; trackBy: trackByTime" class="day" [class.outside]="!day.inMonth">
+  <div *ngFor="let day of days; trackBy: trackByTime" class="day" [class.outside]="!day.inMonth"
+       cdkDropList [cdkDropListData]="day" cdkDropListSortingDisabled (cdkDropListDropped)="drop($event)">
     <button type="button" class="date" [class.today]="day.today" (click)="pick.emit(day.date)"
             [attr.aria-label]="'Tạo ghi chú ngày ' + (day.date | date:'dd/MM/yyyy')">{{ day.date.getDate() }}</button>
     <button *ngFor="let note of day.notes; trackBy: trackById" type="button" class="note"
+            cdkDrag [cdkDragData]="note" [cdkDragDisabled]="moving || note.id === editingId" [cdkDragStartDelay]="dragDelay"
             [class.done]="note.completed" [class.overdue]="isOverdue(note)" [style.background]="note.color"
             [disabled]="note.id === editingId" (click)="edit.emit(note.id)"
             [title]="(note.endDate | date:'HH:mm') + ' ' + (note.name || note.content || 'Ghi chú')">
@@ -18,4 +20,4 @@
     </button>
   </div>
 </div>
-<p class="small text-muted mt-2">Bấm số ngày để tạo ghi chú có hạn vào ngày đó.</p>
+<p class="small text-muted mt-2">Bấm số ngày để tạo ghi chú có hạn vào ngày đó. Kéo ghi chú sang ngày khác để dời hạn.</p>

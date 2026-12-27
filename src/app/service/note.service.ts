@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable } from '@angular/core';
 import { Observable, TimeoutError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { NameCount, Note, NoteFilter, NotePage, NotePatch, NoteRequest, NoteStats, NoteView } from '../model/note';
+import { BulkAction, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteRequest, NoteStats, NoteView } from '../model/note';
 
 @Injectable({
   providedIn: 'root'
@@ -56,6 +56,14 @@ export class NoteService {
 
   setItemDone(id: number, itemId: number, done: boolean): Observable<Note> {
     return this.http.patch<Note>(`${this.url}/${id}/checklist/${itemId}`, null, {params: {done}});
+  }
+
+  snooze(id: number, until: Date): Observable<Note> {
+    return this.http.put<Note>(`${this.url}/${id}/snooze`, null, {params: {until: until.toISOString()}});
+  }
+
+  bulk(ids: number[], action: BulkAction, tags?: string[]): Observable<{ updated: number }> {
+    return this.http.post<{ updated: number }>(`${this.url}/bulk`, {ids, action, tags});
   }
 
   reorder(ids: number[]): Observable<void> {

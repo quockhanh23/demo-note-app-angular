@@ -1,10 +1,15 @@
 <app-header></app-header>
 <div class="container-fluid py-3">
-  <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning d-flex align-items-center py-2" role="alert">
+  <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning d-flex flex-wrap align-items-center py-2" role="alert">
     <span class="mr-auto text-break">
       Nhắc hạn: <strong>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}</strong>,
       hạn chót {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
     </span>
+    <span class="small mx-2">Nhắc lại sau</span>
+    <div class="btn-group btn-group-sm">
+      <button *ngFor="let option of snoozeOptions" type="button" class="btn btn-outline-dark"
+              (click)="snooze(note, option.until())">{{ option.name }}</button>
+    </div>
     <button type="button" class="btn btn-sm btn-outline-dark mx-2" (click)="openReminder(note)">Mở</button>
     <button type="button" class="btn btn-sm btn-outline-dark" (click)="dismissReminder(note)">Đã xem</button>
   </div>
@@ -20,6 +25,7 @@
       <app-list-note [hidden]="mode !== 'list'" [editingId]="form.editingId" (edit)="form.edit($event)"
                      (statsChange)="stats = $event"></app-list-note>
       <app-calendar-note *ngIf="mode === 'calendar'" [editingId]="form.editingId" (edit)="editById($event)"
+                         (moved)="onMoved($event)"
                          (pick)="form.createOn($event)"></app-calendar-note>
     </div>
     <div class="col-lg-4 order-1 order-lg-2 mb-3">

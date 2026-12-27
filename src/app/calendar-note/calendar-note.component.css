@@ -74,3 +74,15 @@
   color: #6c757d;
   text-decoration: line-through;
 }
+
+.cdk-drop-list-dragging {
+  background: #e7f5ff;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drag-animating {
+  transition: transform 150ms;
+}

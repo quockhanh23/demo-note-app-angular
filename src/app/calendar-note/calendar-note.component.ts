@@ -1,7 +1,8 @@
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { catchError, EMPTY, Subject, Subscription, switchMap } from 'rxjs';
+import { catchError, EMPTY, finalize, Subject, Subscription, switchMap } from 'rxjs';
 import { Note } from '../model/note';
 import { NoteService } from '../service/note.service';
 
@@ -23,11 +24,17 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
   @Output() edit = new EventEmitter<number>();
   /** Ngày được bấm để tạo ghi chú mới. */
   @Output() pick = new EventEmitter<Date>();
+  /** Ghi chú vừa được kéo sang ngày khác. */
+  @Output() moved = new EventEmitter<Note>();
 
   readonly weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
   month = this.firstOfMonth(new Date());
   days: CalendarDay[] = [];
   now = Date.now();
+  /** Đang lưu hạn mới: tạm khóa kéo để các lần dời không chồng lên nhau. */
+  moving = false;
+  /** Trên màn hình cảm ứng phải giữ một lúc mới kéo, để còn vuốt cuộn trang được. */
+  readonly dragDelay = {touch: 300, mouse: 0};
 
   private load$ = new Subject<void>();
   private subscription = new Subscription();
@@ -64,6 +71,36 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
   goToday() {
     this.month = this.firstOfMonth(new Date());
     this.show();
+  }
+
+  /** Đổi ngày của hạn chót, giữ nguyên giờ. */
+  drop(event: CdkDragDrop<CalendarDay, CalendarDay, Note>) {
+    const from = event.previousContainer.data;
+    const to = event.container.data;
+    if (from === to) {
+      return;
+    }
+    const note = event.item.data;
+    const old = new Date(note.endDate!);
+    const endDate = new Date(to.date.getFullYear(), to.date.getMonth(), to.date.getDate(),
+      old.getHours(), old.getMinutes(), old.getSeconds(), old.getMilliseconds()).toISOString();
+    from.notes = from.notes.filter(item => item !== note);
+    to.notes = [...to.notes, {...note, endDate}]
+      .sort((a, b) => new Date(a.endDate!).getTime() - new Date(b.endDate!).getTime());
+
+    this.moving = true;
+    this.noteService.patch(note.id, {endDate}).pipe(finalize(() => {
+      this.moving = false;
+      this.changeDetector.markForCheck();
+      // Tải lại kể cả khi lỗi để ghi chú về đúng ngày thật
+      this.reload();
+    })).subscribe({
+      next: saved => {
+        this.toastr.success(`Đã dời hạn sang ${to.date.toLocaleDateString('vi-VN')}`);
+        this.moved.emit(saved);
+      },
+      error: (error: HttpErrorResponse) => this.toastr.error(this.noteService.errorMessage(error))
+    });
   }
 
   isOverdue(note: Note): boolean {

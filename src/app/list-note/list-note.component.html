@@ -80,6 +80,30 @@
   {{ filtering ? 'Không có ghi chú phù hợp.' : 'Chưa có ghi chú nào.' }}
 </p>
 
+<div *ngIf="page?.content?.length" class="d-flex flex-wrap align-items-center mb-2 small">
+  <label class="mb-1 mr-3">
+    <input type="checkbox" [checked]="allSelected" [indeterminate]="selectedNotes.length && !allSelected"
+           (change)="toggleAll()"> Chọn cả trang
+  </label>
+  <fieldset *ngIf="selectedNotes.length" class="bulk d-flex flex-wrap align-items-center mb-1" [disabled]="isBusy(selectedNotes)">
+    <strong class="mr-2">Đã chọn {{ selectedNotes.length }}</strong>
+    <ng-container *ngIf="filter.view !== 'TRASH'; else bulkTrash">
+      <button *ngIf="filter.view === 'ACTIVE'" type="button" class="action" (click)="bulk('ARCHIVE', selectedNotes)">Lưu trữ</button>
+      <button *ngIf="filter.view === 'ARCHIVED'" type="button" class="action" (click)="bulk('UNARCHIVE', selectedNotes)">Bỏ lưu trữ</button>
+      <button type="button" class="action text-danger" (click)="bulk('TRASH', selectedNotes)">Xóa</button>
+      <form class="d-flex ml-2" (ngSubmit)="bulk('ADD_TAGS', selectedNotes)">
+        <input name="bulkTags" class="form-control form-control-sm" maxlength="50" placeholder="Nhãn, cách nhau bằng dấu phẩy"
+               aria-label="Nhãn cần gắn" [(ngModel)]="bulkTags">
+        <button type="submit" class="action text-nowrap">Gắn nhãn</button>
+      </form>
+    </ng-container>
+    <ng-template #bulkTrash>
+      <button type="button" class="action" (click)="bulk('RESTORE', selectedNotes)">Khôi phục</button>
+      <button type="button" class="action text-danger" (click)="bulk('DELETE', selectedNotes)">Xóa vĩnh viễn</button>
+    </ng-template>
+  </fieldset>
+</div>
+
 <ng-container *ngFor="let group of groups; trackBy: trackByKey">
   <h2 *ngIf="group.title" class="h6 text-muted">{{ group.title }}</h2>
   <div cdkDropList [cdkDropListDisabled]="!canDrag" (cdkDropListDropped)="drop($event, group.notes)" class="mb-3">
@@ -87,10 +111,14 @@
              [style.background]="note.color">
       <div class="card-body py-2 px-3">
         <div class="d-flex align-items-start">
+          <input type="checkbox" class="select" [checked]="selected.has(note.id)" [disabled]="note.id === editingId"
+                 (change)="toggleSelected(note)" [attr.aria-label]="'Chọn ' + (note.name || 'ghi chú')">
           <mat-icon *ngIf="canDrag" cdkDragHandle class="handle" title="Kéo để sắp xếp">drag_indicator</mat-icon>
           <div class="flex-grow-1 text-wrap-any">
-            <h3 *ngIf="note.name" class="h6 mb-1" [class.done]="note.completed">{{ note.name }}</h3>
-            <p *ngIf="note.content" class="content mb-1" [class.done]="note.completed">{{ note.content }}</p>
+            <h3 *ngIf="note.name" class="h6 mb-1" [class.done]="note.completed"
+                [appNoteText]="note.name" [keyword]="keyword"></h3>
+            <div *ngIf="note.content" class="content mb-1" [class.done]="note.completed"
+                 [appNoteText]="note.content" [keyword]="keyword" [markdown]="true"></div>
           </div>
           <span *ngIf="note.id === editingId" class="badge badge-info">Đang sửa</span>
         </div>
@@ -100,7 +128,7 @@
           <label *ngFor="let item of note.checklist; trackBy: trackById" class="d-block mb-0 text-wrap-any">
             <input type="checkbox" [checked]="item.done" [disabled]="note.deleted || note.id === editingId"
                    (change)="toggleItem(note, item)">
-            <span class="ml-1" [class.done]="item.done">{{ item.content }}</span>
+            <span class="ml-1" [class.done]="item.done" [appNoteText]="item.content" [keyword]="keyword"></span>
           </label>
         </div>
 
@@ -152,8 +180,8 @@
 </div>
 
 <div class="undo" role="status">
-  <div *ngIf="undoNote" class="undo-bar">
-    Đã chuyển vào thùng rác
+  <div *ngIf="undoNotes.length" class="undo-bar">
+    Đã chuyển {{ undoNotes.length > 1 ? undoNotes.length + ' ghi chú ' : '' }}vào thùng rác
     <button type="button" class="btn btn-sm btn-light ml-3" (click)="undo()">Hoàn tác</button>
   </div>
 </div>

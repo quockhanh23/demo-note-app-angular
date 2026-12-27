@@ -25,6 +25,7 @@ export class CreateNoteComponent {
   /** Giá trị của ô datetime-local, theo giờ máy người dùng. */
   endDate = '';
   newItem = '';
+  preview = false;
   private original = '';
 
   constructor(private noteService: NoteService, private toastr: ToastrService,
@@ -125,6 +126,7 @@ export class CreateNoteComponent {
     this.tagText = note.tags.join(', ');
     this.endDate = this.toLocalInput(note.endDate);
     this.newItem = '';
+    this.preview = false;
     this.opened = true;
     this.original = this.snapshot();
   }

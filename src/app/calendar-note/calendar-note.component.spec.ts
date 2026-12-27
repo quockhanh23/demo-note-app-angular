@@ -1,7 +1,9 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToastrModule } from 'ngx-toastr';
 
+import { Note } from '../model/note';
 import { CalendarNoteComponent } from './calendar-note.component';
 
 describe('CalendarNoteComponent', () => {
@@ -10,7 +12,7 @@ describe('CalendarNoteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, ToastrModule.forRoot()],
+      imports: [DragDropModule, HttpClientTestingModule, ToastrModule.forRoot()],
       declarations: [ CalendarNoteComponent ]
     })
     .compileComponents();
@@ -27,5 +29,22 @@ describe('CalendarNoteComponent', () => {
       expect(component.days[0].date.getDay()).toBe(1);
       expect(component.days.slice(0, 7).some(day => day.date.getTime() === component.month.getTime())).toBeTrue();
     }
+  });
+
+  it('should keep the time of day when a note is dragged to another date', () => {
+    component.goToday();
+    const [from, to] = component.days;
+    const old = new Date(from.date);
+    old.setHours(14, 35);
+    const note = {id: 7, endDate: old.toISOString()} as Note;
+    from.notes = [note];
+    component.drop({previousContainer: {data: from}, container: {data: to}, item: {data: note}} as any);
+
+    expect(from.notes).toEqual([]);
+    expect(to.notes.length).toBe(1);
+    const request = TestBed.inject(HttpTestingController).expectOne(item => item.method === 'PATCH');
+    const moved = new Date(request.request.body.endDate);
+    expect(moved.toDateString()).toBe(to.date.toDateString());
+    expect([moved.getHours(), moved.getMinutes()]).toEqual([14, 35]);
   });
 });

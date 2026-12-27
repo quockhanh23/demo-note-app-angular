@@ -13,6 +13,7 @@ import {MatIconModule} from "@angular/material/icon";
 import {FormsModule} from "@angular/forms";
 import {HTTP_INTERCEPTORS, HttpClientModule} from "@angular/common/http";
 import { CalendarNoteComponent } from './calendar-note/calendar-note.component';
+import { NoteTextDirective } from './note-text/note-text.directive';
 import { TimeoutInterceptor } from './service/timeout.interceptor';
 
 @NgModule({
@@ -21,7 +22,8 @@ import { TimeoutInterceptor } from './service/timeout.interceptor';
     ListNoteComponent,
     CreateNoteComponent,
     HeaderComponent,
-    CalendarNoteComponent
+    CalendarNoteComponent,
+    NoteTextDirective
   ],
   imports: [
     BrowserModule,

@@ -11,3 +11,15 @@
 .swatch.selected {
   box-shadow: 0 0 0 2px #343a40;
 }
+
+.preview {
+  height: auto;
+  min-height: 110px;
+  max-height: 60vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.preview:not(.markdown) {
+  white-space: pre-wrap;
+}

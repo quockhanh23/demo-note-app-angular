@@ -2,4 +2,24 @@
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
+mark { padding: 0; background: #ffe066; }
 
+/* HTML sinh từ Markdown không nhận được style của component nên phải để ở đây */
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown blockquote, .markdown table { margin: 0 0 0.5rem; }
+/* Giữ khoảng trắng thụt đầu dòng của người dùng */
+.markdown p { white-space: pre-wrap; }
+.markdown ul, .markdown ol { padding-left: 1.5rem; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.markdown h1 { font-size: 1.25rem; }
+.markdown h2 { font-size: 1.125rem; }
+.markdown code { padding: 1px 4px; border-radius: 3px; background: rgba(0, 0, 0, 0.06); }
+.markdown pre { padding: 8px; overflow: auto; border-radius: 4px; background: rgba(0, 0, 0, 0.06); }
+.markdown pre code { padding: 0; background: none; }
+.markdown blockquote { padding-left: 10px; border-left: 3px solid #adb5bd; color: #495057; }
+.markdown th, .markdown td { padding: 2px 8px; border: 1px solid #ced4da; }
+.markdown img { max-width: 100%; }

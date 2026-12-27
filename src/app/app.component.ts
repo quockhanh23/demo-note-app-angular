@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { CalendarNoteComponent } from './calendar-note/calendar-note.component';
 import { CreateNoteComponent } from './create-note/create-note.component';
 import { ListNoteComponent } from './list-note/list-note.component';
-import { Note, NoteStats } from './model/note';
+import { Note, NoteStats, SNOOZE_OPTIONS } from './model/note';
 import { NoteService } from './service/note.service';
 import { ReminderService } from './service/reminder.service';
 
@@ -19,6 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild(CalendarNoteComponent) calendar?: CalendarNoteComponent;
   @ViewChild(CreateNoteComponent) form!: CreateNoteComponent;
 
+  readonly snoozeOptions = SNOOZE_OPTIONS;
   title = 'NoteApp_FE';
   mode: 'list' | 'calendar' = 'list';
   stats?: NoteStats;
@@ -62,6 +63,24 @@ export class AppComponent implements OnInit, OnDestroy {
   openReminder(note: Note) {
     this.dismissReminder(note);
     this.editById(note.id);
+  }
+
+  snooze(note: Note, until: Date) {
+    this.dismissReminder(note);
+    this.noteService.snooze(note.id, until).subscribe({
+      next: () => this.toastr.success(
+        `Sẽ nhắc lại lúc ${until.toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'})}`),
+      error: (error: HttpErrorResponse) => {
+        this.reminders.push(note);
+        this.toastr.error(this.noteService.errorMessage(error));
+      }
+    });
+  }
+
+  /** Hạn chót vừa được dời trên lịch, lời nhắc theo hạn cũ không còn đúng. */
+  onMoved(note: Note) {
+    this.dismissReminder(note);
+    this.list.reload();
   }
 
   dismissReminder(note: Note) {

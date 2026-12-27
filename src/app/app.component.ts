@@ -42,6 +42,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onSaved(note: Note) {
+    this.refreshReminder(note);
     this.list.onSaved(note);
     this.calendar?.reload();
   }
@@ -71,7 +72,10 @@ export class AppComponent implements OnInit, OnDestroy {
       next: () => this.toastr.success(
         `Sẽ nhắc lại lúc ${until.toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'})}`),
       error: (error: HttpErrorResponse) => {
-        this.reminders.push(note);
+        // 4xx: ghi chú đã hoàn thành, lưu trữ hoặc xóa ở nơi khác, có thử lại cũng không được
+        if (!(error.status >= 400 && error.status < 500)) {
+          this.reminders.push(note);
+        }
         this.toastr.error(this.noteService.errorMessage(error));
       }
     });
@@ -84,7 +88,20 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   dismissReminder(note: Note) {
-    this.reminders = this.reminders.filter(item => item.id !== note.id);
+    this.dismissReminders([note]);
+  }
+
+  dismissReminders(notes: Note[]) {
+    const ids = new Set(notes.map(note => note.id));
+    this.reminders = this.reminders.filter(item => !ids.has(item.id));
+  }
+
+  /** Ghi chú vừa sửa: đổi lịch thì bỏ lời nhắc cũ, không thì chỉ cập nhật nội dung. */
+  private refreshReminder(note: Note) {
+    this.reminders = this.reminders
+      .filter(item => item.id !== note.id
+        || (item.endDate === note.endDate && item.remindBefore === note.remindBefore))
+      .map(item => item.id === note.id ? note : item);
   }
 
   trackById(_: number, note: Note) {

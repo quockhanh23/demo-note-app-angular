@@ -92,7 +92,7 @@
       <button *ngIf="filter.view === 'ARCHIVED'" type="button" class="action" (click)="bulk('UNARCHIVE', selectedNotes)">Bỏ lưu trữ</button>
       <button type="button" class="action text-danger" (click)="bulk('TRASH', selectedNotes)">Xóa</button>
       <form class="d-flex ml-2" (ngSubmit)="bulk('ADD_TAGS', selectedNotes)">
-        <input name="bulkTags" class="form-control form-control-sm" maxlength="50" placeholder="Nhãn, cách nhau bằng dấu phẩy"
+        <input name="bulkTags" class="form-control form-control-sm" placeholder="Nhãn, cách nhau bằng dấu phẩy"
                aria-label="Nhãn cần gắn" [(ngModel)]="bulkTags">
         <button type="submit" class="action text-nowrap">Gắn nhãn</button>
       </form>

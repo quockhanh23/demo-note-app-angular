@@ -17,11 +17,13 @@ export class MarkdownService {
         breaks: true,
         headerIds: false,
         mangle: false,
-        // Ghi chú thụt đầu dòng không thành khối code, thẻ HTML hiện nguyên văn
+        // Ghi chú thụt đầu dòng không thành khối code, thẻ HTML hiện nguyên văn,
+        // dòng "[Lan]: ..." không bị ẩn vì tưởng là khai báo liên kết
         tokenizer: {
           code: skip,
           html: skip,
-          tag: skip
+          tag: skip,
+          def: skip
         },
         renderer: {
           checkbox: checked => checked ? '☑ ' : '☐ '

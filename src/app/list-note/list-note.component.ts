@@ -18,6 +18,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   @Input() editingId: number | null = null;
   @Output() edit = new EventEmitter<Note>();
   @Output() statsChange = new EventEmitter<NoteStats>();
+  /** Những ghi chú vừa hoàn thành, lưu trữ hoặc xóa nên không cần nhắc nữa. */
+  @Output() closed = new EventEmitter<Note[]>();
 
   filter: NoteFilter = this.emptyFilter('ACTIVE');
   stats?: NoteStats;
@@ -164,7 +166,11 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   patch(note: Note, patch: NotePatch, message?: string) {
-    this.run(this.noteService.patch(note.id, patch), message, note);
+    this.run(this.noteService.patch(note.id, patch).pipe(tap(saved => {
+      if (saved.completed || saved.archived) {
+        this.closed.emit([saved]);
+      }
+    })), message, note);
   }
 
   togglePinned(note: Note) {
@@ -182,7 +188,10 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   }
 
   moveToTrash(note: Note) {
-    this.run(this.noteService.moveToTrash(note.id).pipe(tap(() => this.offerUndo([note]))), undefined, note);
+    this.run(this.noteService.moveToTrash(note.id).pipe(tap(() => {
+      this.offerUndo([note]);
+      this.closed.emit([note]);
+    })), undefined, note);
   }
 
   undo() {
@@ -229,6 +238,9 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     const request = this.noteService.bulk(notes.map(note => note.id), action, tags).pipe(tap(({updated}) => {
       this.selected.clear();
       this.bulkTags = '';
+      if (action === 'ARCHIVE' || action === 'TRASH') {
+        this.closed.emit(notes);
+      }
       if (action === 'TRASH') {
         this.offerUndo(notes);
       } else {

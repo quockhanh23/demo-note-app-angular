@@ -49,6 +49,11 @@ describe('NoteTextDirective', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toMatch(/^unsafe:/);
   });
 
+  it('should not hide lines that look like link definitions', () => {
+    expect(render('[Lan]: goidien\n\n[TODO]: https://example.com').textContent).toContain('[Lan]: goidien');
+    expect(fixture.nativeElement.textContent).toContain('[TODO]: https://example.com');
+  });
+
   it('should show plain text as is when markdown is off', () => {
     expect(render('**a** <b>', 'a', false).innerHTML).toBe('**<mark>a</mark>** &lt;b&gt;');
   });

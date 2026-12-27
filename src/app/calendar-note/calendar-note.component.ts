@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { catchError, EMPTY, Subject, Subscription, switchMap } from 'rxjs';
 import { Note } from '../model/note';
@@ -15,7 +15,8 @@ interface CalendarDay {
 @Component({
   selector: 'app-calendar-note',
   templateUrl: './calendar-note.component.html',
-  styleUrls: ['./calendar-note.component.css']
+  styleUrls: ['./calendar-note.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CalendarNoteComponent implements OnInit, OnDestroy {
   @Input() editingId: number | null = null;
@@ -31,7 +32,8 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
   private load$ = new Subject<void>();
   private subscription = new Subscription();
 
-  constructor(private noteService: NoteService, private toastr: ToastrService) {
+  constructor(private noteService: NoteService, private toastr: ToastrService,
+              private changeDetector: ChangeDetectorRef) {
   }
 
   ngOnInit(): void {
@@ -87,7 +89,12 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
     const byDay = new Map<string, Note[]>();
     for (const note of notes) {
       const key = new Date(note.endDate!).toDateString();
-      byDay.set(key, [...byDay.get(key) || [], note]);
+      const sameDay = byDay.get(key);
+      if (sameDay) {
+        sameDay.push(note);
+      } else {
+        byDay.set(key, [note]);
+      }
     }
     const start = this.gridStart();
     const today = new Date().toDateString();
@@ -100,6 +107,7 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
         notes: byDay.get(date.toDateString()) || []
       };
     });
+    this.changeDetector.markForCheck();
   }
 
   /** Thứ hai của tuần chứa ngày mồng một. */

@@ -1,15 +1,17 @@
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
-import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, mergeMap, Observable, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
 import { NoteService } from '../service/note.service';
 
 @Component({
   selector: 'app-list-note',
   templateUrl: './list-note.component.html',
-  styleUrls: ['./list-note.component.css']
+  styleUrls: ['./list-note.component.css'],
+  // Gõ trong form không phải tính lại cả danh sách
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListNoteComponent implements OnInit, OnDestroy {
   /** Ghi chú đang mở trong form: khóa thao tác để form không ghi đè lên thay đổi ở đây. */
@@ -39,7 +41,8 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   private keyword$ = new Subject<void>();
   private subscriptions = new Subscription();
 
-  constructor(private noteService: NoteService, private toastr: ToastrService) {
+  constructor(private noteService: NoteService, private toastr: ToastrService,
+              private changeDetector: ChangeDetectorRef) {
   }
 
   ngOnInit(): void {
@@ -47,15 +50,17 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       switchMap(() => forkJoin({
         page: this.noteService.search(this.filter, this.pageIndex),
         stats: this.noteService.stats(),
-        types: this.noteService.types(this.filter.view)
+        // stats đã có sẵn các loại của mục ACTIVE
+        types: this.filter.view === 'ACTIVE' ? of(null) : this.noteService.types(this.filter.view)
       }).pipe(catchError(error => {
         this.loadFailed = true;
+        this.changeDetector.markForCheck();
         if (!this.pending) {
           this.busyIds.clear();
         }
         return this.showError(error);
       })))
-    ).subscribe(({page, stats, types}) => this.show(page, stats, types)));
+    ).subscribe(({page, stats, types}) => this.show(page, stats, types ?? stats.types)));
     this.subscriptions.add(this.actions$.pipe(
       groupBy(item => item.key),
       mergeMap(group => group.pipe(concatMap(item => item.action)))
@@ -86,6 +91,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     const note = this.page?.content.find(item => item.id === saved.id);
     if (note) {
       Object.assign(note, saved);
+      this.changeDetector.markForCheck();
     }
     this.reload();
   }
@@ -202,7 +208,10 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   private offerUndo(note: Note) {
     this.closeUndo();
     this.undoNote = note;
-    this.undoTimer = window.setTimeout(() => this.undoNote = null, 7000);
+    this.undoTimer = window.setTimeout(() => {
+      this.undoNote = null;
+      this.changeDetector.markForCheck();
+    }, 7000);
   }
 
   private closeUndo() {
@@ -233,6 +242,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       {key: 'pinned', title: 'Đã ghim', notes: pinned},
       {key: 'others', title: pinned.length ? 'Khác' : '', notes: others}
     ].filter(group => group.notes.length);
+    this.changeDetector.markForCheck();
     this.statsChange.emit(stats);
   }
 
@@ -254,6 +264,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
       }),
       catchError(error => this.showError(error)),
       finalize(() => {
+        this.changeDetector.markForCheck();
         if (--this.pending === 0) {
           this.reload();
         }

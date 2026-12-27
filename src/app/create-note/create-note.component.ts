@@ -52,7 +52,6 @@ export class CreateNoteComponent {
     if (this.canReplace()) {
       const endDate = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9).toISOString();
       this.open(null, {...this.emptyNote(), endDate});
-      this.element.nativeElement.scrollIntoView({block: 'nearest'});
     }
   }
 
@@ -66,7 +65,6 @@ export class CreateNoteComponent {
       name, content, type, color, endDate, remindBefore, repeatRule, pinned, tags,
       checklist: checklist.map(item => ({...item}))
     });
-    this.element.nativeElement.scrollIntoView({block: 'nearest'});
   }
 
   closeCreateForm() {
@@ -143,6 +141,8 @@ export class CreateNoteComponent {
     this.preview = false;
     this.opened = true;
     this.original = this.snapshot();
+    // Trên màn hình nhỏ form nằm ở đầu trang, có thể đang khuất vì đã cuộn xuống
+    this.element.nativeElement.scrollIntoView({block: 'nearest'});
   }
 
   private close() {

@@ -5,6 +5,10 @@
   margin-bottom: 12px;
 }
 
+.bar .btn {
+  white-space: nowrap;
+}
+
 h2 {
   margin: 0 auto 0 0;
   font-size: 1.25rem;
@@ -118,8 +122,19 @@ h2 {
   }
 
   .note {
-    padding: 2px 3px;
+    display: -webkit-box;
+    padding: 1px 2px 1px 3px;
     border-left-width: 2px;
     font-size: 0.6875rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* Ô hẹp chỉ đủ chỗ cho tên; giờ vẫn xem được khi mở ghi chú */
+  .time {
+    display: none;
   }
 }

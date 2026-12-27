@@ -16,7 +16,7 @@
             [class.done]="note.completed" [class.overdue]="isOverdue(note)" [style.background]="note.color"
             [disabled]="moving || note.id === editingId" (click)="edit.emit(note.id)"
             [title]="(note.endDate | date:'HH:mm') + ' ' + (note.name || note.content || 'Ghi chú')">
-      {{ note.endDate | date:'HH:mm' }} {{ note.name || note.content || 'Ghi chú' }}
+      <span class="time">{{ note.endDate | date:'HH:mm' }} </span>{{ note.name || note.content || 'Ghi chú' }}
     </button>
   </div>
 </div>

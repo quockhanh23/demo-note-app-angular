@@ -34,7 +34,9 @@
 
 .filters select {
   flex: 1 1 116px;
+  /* Không giãn theo tên loại dài nhất */
   width: auto;
+  min-width: 0;
 }
 
 .search {
@@ -138,12 +140,17 @@
   color: var(--muted);
 }
 
+.bulk {
+  min-width: 0;
+}
+
 .bulk form {
   flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .bulk input {
-  width: 220px;
+  flex: 0 1 220px;
   min-width: 0;
 }
 

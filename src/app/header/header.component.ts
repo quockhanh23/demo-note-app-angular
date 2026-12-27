@@ -15,6 +15,6 @@ export class HeaderComponent {
   @Output() create = new EventEmitter<void>();
 
   get today(): string {
-    return new Date().toLocaleDateString('vi-VN', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+    return new Date().toLocaleDateString('vi-VN', {weekday: 'long', day: 'numeric', month: 'long'});
   }
 }

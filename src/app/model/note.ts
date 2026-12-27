@@ -28,6 +28,8 @@ export interface Note extends NoteRequest {
   editAt: string | null;
   deleteAt: string | null;
   completedAt: string | null;
+  /** Thời điểm sẽ nhắc, null khi không cần nhắc hoặc đã nhắc xong. */
+  remindAt: string | null;
   deleted: boolean;
   archived: boolean;
   completed: boolean;

@@ -1,6 +1,6 @@
 <app-header [mode]="mode" (modeChange)="setMode($event)" [canCreate]="!form.opened" (create)="form.showCreateForm()"></app-header>
 <main class="page">
-  <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning reminder" role="alert">
+  <div *ngFor="let note of (showAllReminders ? reminders : (reminders | slice:0:maxReminders)); trackBy: trackById" class="alert alert-warning reminder" role="alert">
     <app-icon>notifications_active</app-icon>
     <span class="reminder-text">
       <strong>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}</strong>
@@ -13,6 +13,13 @@
     </div>
     <button type="button" class="btn btn-sm btn-outline-dark" (click)="openReminder(note)">Mở</button>
     <button type="button" class="btn btn-sm btn-dark" (click)="dismissReminder(note)">Đã xem</button>
+  </div>
+  <div *ngIf="reminders.length > maxReminders" class="reminder-more">
+    <button type="button" class="btn btn-sm btn-link" [attr.aria-expanded]="showAllReminders"
+            (click)="showAllReminders = !showAllReminders">
+      {{ showAllReminders ? 'Thu gọn' : 'Xem thêm ' + (reminders.length - maxReminders) + ' lời nhắc' }}
+    </button>
+    <button type="button" class="btn btn-sm btn-link" (click)="dismissReminders(reminders)">Đã xem tất cả</button>
   </div>
 
   <div class="layout" [class.with-form]="form.opened">

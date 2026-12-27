@@ -54,6 +54,9 @@ export class CalendarNoteComponent implements OnInit, OnDestroy {
     })).subscribe(notes => this.build(notes));
     this.subscription.add(interval(30000).subscribe(() => {
       this.now = Date.now();
+      // Trang có thể mở qua nửa đêm
+      const today = new Date().toDateString();
+      this.days.forEach(day => day.today = day.date.toDateString() === today);
       this.changeDetector.markForCheck();
     }));
     // Vẽ khung lịch ngay, không để trang co lại rồi giãn ra khi dữ liệu về

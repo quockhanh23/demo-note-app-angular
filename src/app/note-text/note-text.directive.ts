@@ -40,5 +40,19 @@ export class NoteTextDirective implements OnChanges {
     if (this.keyword) {
       highlight(element, this.keyword);
     }
+    this.scrollToMatch(element);
+  }
+
+  /** Khung nội dung có thanh cuộn riêng nên từ khóa có thể nằm khuất bên dưới. */
+  private scrollToMatch(element: HTMLElement) {
+    element.scrollTop = 0;
+    const mark = this.keyword ? element.querySelector('mark') : null;
+    if (mark) {
+      const box = element.getBoundingClientRect();
+      const match = mark.getBoundingClientRect();
+      if (match.bottom > box.bottom) {
+        element.scrollTop = match.top - box.top - box.height / 3;
+      }
+    }
   }
 }

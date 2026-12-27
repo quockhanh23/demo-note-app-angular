@@ -24,7 +24,10 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'NoteApp_FE';
   mode: ViewMode = 'list';
   stats?: NoteStats;
+  /** Lời nhắc chưa xem, mới nhất đứng đầu. */
   reminders: Note[] = [];
+  readonly maxReminders = 3;
+  showAllReminders = false;
   private subscription = new Subscription();
   /** Vị trí cuộn của từng chế độ xem. */
   private scrollTops: Record<ViewMode, number> = {list: 0, calendar: 0};
@@ -34,10 +37,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.subscription = this.reminderService.watch().subscribe(note => {
-      this.dismissReminder(note);
-      this.reminders.push(note);
-    });
+    this.subscription = this.reminderService.watch().subscribe(note => this.addReminder(note));
+    // Đã xem ở tab khác thì tab này cũng bỏ đi
+    this.subscription.add(this.reminderService.unseenChanges().subscribe(ids =>
+      this.reminders = this.reminders.filter(note => ids.includes(note.id))));
   }
 
   ngOnDestroy(): void {
@@ -88,7 +91,7 @@ export class AppComponent implements OnInit, OnDestroy {
       error: (error: HttpErrorResponse) => {
         // 4xx: ghi chú đã hoàn thành, lưu trữ hoặc xóa ở nơi khác, có thử lại cũng không được
         if (!(error.status >= 400 && error.status < 500)) {
-          this.reminders.push(note);
+          this.addReminder(note);
         }
         this.toastr.error(this.noteService.errorMessage(error));
       }
@@ -106,16 +109,27 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   dismissReminders(notes: Note[]) {
-    const ids = new Set(notes.map(note => note.id));
-    this.reminders = this.reminders.filter(item => !ids.has(item.id));
+    const ids = notes.map(note => note.id);
+    this.reminderService.forget(ids);
+    this.reminders = this.reminders.filter(item => !ids.includes(item.id));
+    if (this.reminders.length <= this.maxReminders) {
+      this.showAllReminders = false;
+    }
+  }
+
+  private addReminder(note: Note) {
+    this.reminders = [note, ...this.reminders.filter(item => item.id !== note.id)];
+    this.reminderService.remember(note.id);
   }
 
   /** Ghi chú vừa sửa: đổi lịch thì bỏ lời nhắc cũ, không thì chỉ cập nhật nội dung. */
   private refreshReminder(note: Note) {
-    this.reminders = this.reminders
-      .filter(item => item.id !== note.id
-        || (item.endDate === note.endDate && item.remindBefore === note.remindBefore))
-      .map(item => item.id === note.id ? note : item);
+    const current = this.reminders.find(item => item.id === note.id);
+    if (current && (current.endDate !== note.endDate || current.remindBefore !== note.remindBefore)) {
+      this.dismissReminder(note);
+    } else {
+      this.reminders = this.reminders.map(item => item.id === note.id ? note : item);
+    }
   }
 
   trackById(_: number, note: Note) {

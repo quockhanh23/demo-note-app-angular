@@ -4,6 +4,12 @@
   padding: 20px 24px 80px;
 }
 
+.reminder-more {
+  display: flex;
+  justify-content: space-between;
+  margin: -8px 0 12px;
+}
+
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

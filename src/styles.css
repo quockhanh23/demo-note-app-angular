@@ -15,7 +15,13 @@
 html, body { height: 100%; }
 /* Luôn chừa chỗ cho thanh cuộn, để header không xê dịch khi chuyển giữa trang dài và trang ngắn */
 html { overflow-y: scroll; }
-body { margin: 0; }
+body { margin: 0; font-size: 14px; line-height: 20px; }
+h1, h2 { margin: 0 0 16px; line-height: 32px; }
+h2 { font-size: 20px; }
+h3 { margin: 0 0 16px; line-height: 28px; }
+h4 { line-height: 24px; }
+h5, h6 { line-height: 20px; }
+p { margin: 0 0 12px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 label { font-weight: 400; }
 button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible {
@@ -23,7 +29,8 @@ button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible {
   outline-offset: 2px;
 }
 
-.mat-icon.icon-sm { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
+app-icon { flex-shrink: 0; width: 24px; height: 24px; overflow: hidden; user-select: none; }
+app-icon.icon-sm { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
 
 /* Nút chỉ có biểu tượng, dùng ở thẻ ghi chú, form và lịch */
 .icon-btn {
@@ -39,7 +46,7 @@ button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible {
   background: none;
   transition: color 120ms, background 120ms;
 }
-.icon-btn .mat-icon { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
+.icon-btn app-icon { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
 .icon-btn:hover:enabled { color: var(--text); background: rgba(31, 36, 48, 0.08); }
 .icon-btn.on { color: var(--accent); }
 .icon-btn.danger:hover:enabled { color: var(--danger); background: var(--danger-soft); }
@@ -49,7 +56,9 @@ button:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible {
   border-radius: 10px;
   box-shadow: var(--shadow-lg);
   font-size: 0.875rem;
+  animation: toast-in 200ms ease-out;
 }
+@keyframes toast-in { from { opacity: 0; } }
 #toast-container > .ngx-toastr:hover { box-shadow: var(--shadow-lg); }
 .toast-success { background-color: #2b7a4b; }
 .toast-error { background-color: #b93228; }

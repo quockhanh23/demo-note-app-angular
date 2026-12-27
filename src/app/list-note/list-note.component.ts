@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { ToastrService } from 'ngx-toastr';
 import { catchError, concatMap, debounceTime, EMPTY, finalize, forkJoin, groupBy, interval, map, mergeMap, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
 import { BulkAction, ChecklistItem, NameCount, Note, NoteFilter, NotePage, NotePatch, NoteStats, NoteView, REPEAT_OPTIONS } from '../model/note';
+import { EXCERPT_LENGTH } from '../note-text/excerpt.pipe';
 import { NoteService } from '../service/note.service';
 
 @Component({
@@ -33,6 +34,9 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   keyword = '';
   /** Những ghi chú được đánh dấu trên trang đang hiện. */
   selected = new Set<number>();
+  /** Những ghi chú dài đang hiện toàn bộ nội dung. */
+  expanded = new Set<number>();
+  readonly excerptLength = EXCERPT_LENGTH;
   bulkTags = '';
   typeOptions: NameCount[] = [];
   tagOptions: NameCount[] = [];
@@ -111,6 +115,12 @@ export class ListNoteComponent implements OnInit, OnDestroy {
     }
   }
 
+  toggleExpanded(note: Note) {
+    if (!this.expanded.delete(note.id)) {
+      this.expanded.add(note.id);
+    }
+  }
+
   toggleAll() {
     this.selected = this.allSelected ? new Set() : new Set(this.page?.content.map(note => note.id));
   }
@@ -154,6 +164,7 @@ export class ListNoteComponent implements OnInit, OnDestroy {
   goTo(pageIndex: number) {
     this.pageIndex = pageIndex;
     this.selected.clear();
+    this.expanded.clear();
     this.changeDetector.markForCheck();
     this.reload();
   }

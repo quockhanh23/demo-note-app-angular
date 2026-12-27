@@ -12,7 +12,7 @@
 
 <div class="filters">
   <div class="search">
-    <mat-icon class="icon-sm">search</mat-icon>
+    <app-icon class="icon-sm">search</app-icon>
     <input type="search" class="form-control form-control-sm" placeholder="Tìm ghi chú" aria-label="Tìm ghi chú"
            [(ngModel)]="filter.keyword" (ngModelChange)="onKeyword()">
   </div>
@@ -58,7 +58,7 @@
 </p>
 
 <div *ngIf="page && !page.totalElements" class="empty">
-  <mat-icon>{{ filtering ? 'search_off' : filter.view === 'TRASH' ? 'delete_outline' : 'note_add' }}</mat-icon>
+  <app-icon>{{ filtering ? 'search_off' : filter.view === 'TRASH' ? 'delete_outline' : 'note_add' }}</app-icon>
   <p>{{ filtering ? 'Không có ghi chú phù hợp.' : 'Chưa có ghi chú nào.' }}</p>
 </div>
 
@@ -99,14 +99,19 @@
       <div class="lead-in">
         <input type="checkbox" class="select" [checked]="selected.has(note.id)" [disabled]="note.id === editingId"
                (change)="toggleSelected(note)" [attr.aria-label]="'Chọn ' + (note.name || 'ghi chú')">
-        <mat-icon *ngIf="canDrag" cdkDragHandle class="handle icon-sm" title="Kéo để sắp xếp">drag_indicator</mat-icon>
+        <app-icon *ngIf="canDrag" cdkDragHandle class="handle icon-sm" title="Kéo để sắp xếp">drag_indicator</app-icon>
       </div>
 
       <div class="body">
         <h3 *ngIf="note.name" [class.done]="note.completed"
             [appNoteText]="note.name" [keyword]="keyword"></h3>
         <div *ngIf="note.content" class="content" [class.done]="note.completed"
-             [appNoteText]="note.content" [keyword]="keyword" [markdown]="true"></div>
+             [appNoteText]="expanded.has(note.id) ? note.content : (note.content | excerpt:keyword)"
+             [keyword]="keyword" [markdown]="true"></div>
+        <button *ngIf="note.content && note.content.length > excerptLength" type="button" class="btn btn-link btn-sm px-0"
+                [attr.aria-expanded]="expanded.has(note.id)" (click)="toggleExpanded(note)">
+          {{ expanded.has(note.id) ? 'Thu gọn' : 'Xem thêm' }}
+        </button>
 
         <div *ngIf="note.checklist.length" class="checklist">
           <div class="progress-row">
@@ -124,10 +129,10 @@
           <div class="meta">
             <span *ngIf="note.id === editingId" class="chip editing">Đang sửa</span>
             <span *ngIf="note.endDate" class="chip" [class.overdue]="isOverdue(note)">
-              <mat-icon>schedule</mat-icon>{{ isOverdue(note) ? 'Quá hạn' : 'Hạn' }} {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
+              <app-icon>schedule</app-icon>{{ isOverdue(note) ? 'Quá hạn' : 'Hạn' }} {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}
             </span>
-            <span *ngIf="note.repeatRule" class="chip"><mat-icon>repeat</mat-icon>Lặp {{ repeatLabel(note) | lowercase }}</span>
-            <span *ngIf="note.remindBefore !== null && !note.completed" class="chip"><mat-icon>notifications_none</mat-icon>Có nhắc</span>
+            <span *ngIf="note.repeatRule" class="chip"><app-icon>repeat</app-icon>Lặp {{ repeatLabel(note) | lowercase }}</span>
+            <span *ngIf="note.remindBefore !== null && !note.completed" class="chip"><app-icon>notifications_none</app-icon>Có nhắc</span>
             <span *ngIf="note.type" class="chip">{{ note.type }}</span>
             <span *ngFor="let tag of note.tags">#{{ tag }}</span>
             <span *ngIf="note.deleteAt; else created">Đã xóa {{ note.deleteAt | date:'dd/MM/yyyy HH:mm' }}</span>
@@ -140,30 +145,30 @@
             <ng-container *ngIf="!note.deleted; else trashActions">
               <button type="button" class="icon-btn" [class.on]="note.completed" (click)="toggleCompleted(note)"
                       [title]="note.completed ? 'Mở lại' : 'Hoàn thành'" [attr.aria-label]="note.completed ? 'Mở lại' : 'Hoàn thành'">
-                <mat-icon>{{ note.completed ? 'check_circle' : 'check_circle_outline' }}</mat-icon>
+                <app-icon>{{ note.completed ? 'check_circle' : 'check_circle_outline' }}</app-icon>
               </button>
               <button type="button" class="icon-btn" [class.on]="note.pinned" (click)="togglePinned(note)"
                       [title]="note.pinned ? 'Bỏ ghim' : 'Ghim'" [attr.aria-label]="note.pinned ? 'Bỏ ghim' : 'Ghim'">
-                <mat-icon>push_pin</mat-icon>
+                <app-icon>push_pin</app-icon>
               </button>
               <button type="button" class="icon-btn" [title]="note.archived ? 'Bỏ lưu trữ' : 'Lưu trữ'"
                       [attr.aria-label]="note.archived ? 'Bỏ lưu trữ' : 'Lưu trữ'"
                       (click)="patch(note, {archived: !note.archived}, note.archived ? 'Đã bỏ lưu trữ' : 'Đã lưu trữ')">
-                <mat-icon>{{ note.archived ? 'unarchive' : 'archive' }}</mat-icon>
+                <app-icon>{{ note.archived ? 'unarchive' : 'archive' }}</app-icon>
               </button>
               <button type="button" class="icon-btn" title="Sửa" aria-label="Sửa" (click)="edit.emit(note)">
-                <mat-icon>edit</mat-icon>
+                <app-icon>edit</app-icon>
               </button>
               <button type="button" class="icon-btn danger" title="Xóa" aria-label="Xóa" (click)="moveToTrash(note)">
-                <mat-icon>delete_outline</mat-icon>
+                <app-icon>delete_outline</app-icon>
               </button>
             </ng-container>
             <ng-template #trashActions>
               <button type="button" class="icon-btn" title="Khôi phục" aria-label="Khôi phục" (click)="restore(note)">
-                <mat-icon>restore_from_trash</mat-icon>
+                <app-icon>restore_from_trash</app-icon>
               </button>
               <button type="button" class="icon-btn danger" title="Xóa vĩnh viễn" aria-label="Xóa vĩnh viễn" (click)="deleteForever(note)">
-                <mat-icon>delete_forever</mat-icon>
+                <app-icon>delete_forever</app-icon>
               </button>
             </ng-template>
           </fieldset>

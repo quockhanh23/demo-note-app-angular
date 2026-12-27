@@ -1,7 +1,7 @@
 <header>
   <div class="inner">
     <div class="brand">
-      <span class="logo"><mat-icon>sticky_note_2</mat-icon></span>
+      <span class="logo"><app-icon>sticky_note_2</app-icon></span>
       <div>
         <h1>Ghi chú</h1>
         <p>{{ today }}</p>
@@ -10,16 +10,16 @@
 
     <nav class="modes" aria-label="Chế độ xem">
       <button type="button" [class.active]="mode === 'list'" (click)="modeChange.emit('list')">
-        <mat-icon class="icon-sm">view_agenda</mat-icon>Danh sách
+        <app-icon class="icon-sm">view_agenda</app-icon>Danh sách
       </button>
       <button type="button" [class.active]="mode === 'calendar'" (click)="modeChange.emit('calendar')">
-        <mat-icon class="icon-sm">calendar_month</mat-icon>Lịch
+        <app-icon class="icon-sm">calendar_month</app-icon>Lịch
       </button>
     </nav>
 
     <div class="end">
       <button *ngIf="canCreate" type="button" class="create" (click)="create.emit()">
-        <mat-icon class="icon-sm">add</mat-icon>Tạo ghi chú
+        <app-icon class="icon-sm">add</app-icon>Tạo ghi chú
       </button>
     </div>
   </div>

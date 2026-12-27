@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MatIconModule } from '@angular/material/icon';
 
+import { IconDirective } from '../icon/icon.directive';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -10,8 +10,7 @@ describe('HeaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MatIconModule],
-      declarations: [ HeaderComponent ]
+      declarations: [ HeaderComponent, IconDirective ]
     })
     .compileComponents();
 

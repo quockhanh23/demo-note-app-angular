@@ -1,5 +1,9 @@
 /** Bỏ dấu và chữ hoa giống cách MySQL so khớp khi tìm kiếm. */
 function fold(char: string): string {
+  // Đa số ký tự không có dấu, bỏ qua sớm cho nhanh
+  if (char < '\x80') {
+    return char.toLowerCase();
+  }
   return char.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/đ/g, 'd');
 }
 

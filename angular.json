@@ -25,7 +25,6 @@
             "styles": [
               "src/fonts.css",
               "node_modules/material-icons/iconfont/filled.css",
-              "src/custom-theme.scss",
               "node_modules/ngx-toastr/toastr.css",
               "src/bootstrap.scss",
               "src/styles.css"

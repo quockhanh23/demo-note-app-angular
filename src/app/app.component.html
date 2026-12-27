@@ -1,7 +1,7 @@
 <app-header [mode]="mode" (modeChange)="setMode($event)" [canCreate]="!form.opened" (create)="form.showCreateForm()"></app-header>
 <main class="page">
   <div *ngFor="let note of reminders; trackBy: trackById" class="alert alert-warning reminder" role="alert">
-    <mat-icon>notifications_active</mat-icon>
+    <app-icon>notifications_active</app-icon>
     <span class="reminder-text">
       <strong>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}</strong>
       <span class="reminder-due">Hạn chót {{ note.endDate | date:'dd/MM/yyyy HH:mm' }}</span>

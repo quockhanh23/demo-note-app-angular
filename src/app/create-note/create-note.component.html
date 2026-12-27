@@ -30,7 +30,7 @@
                (keydown.enter)="$event.preventDefault(); newItemInput.focus()"
                [ngModelOptions]="{standalone: true}">
         <button type="button" class="icon-btn" (click)="removeItem(i)" aria-label="Xóa đầu việc">
-          <mat-icon>close</mat-icon>
+          <app-icon>close</app-icon>
         </button>
       </div>
       <div class="input-group input-group-sm">

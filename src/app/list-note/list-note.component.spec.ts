@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ToastrModule } from 'ngx-toastr';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ExcerptPipe } from '../note-text/excerpt.pipe';
 import { ListNoteComponent } from './list-note.component';
 
 describe('ListNoteComponent', () => {
@@ -13,7 +14,7 @@ describe('ListNoteComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, FormsModule, ToastrModule.forRoot()],
-      declarations: [ ListNoteComponent ],
+      declarations: [ ListNoteComponent, ExcerptPipe ],
       schemas: [NO_ERRORS_SCHEMA]
     })
     .compileComponents();

@@ -1,8 +1,8 @@
 <div class="bar">
   <h2>Tháng {{ month | date:'M/yyyy' }}</h2>
-  <button type="button" class="icon-btn" (click)="move(-1)" aria-label="Tháng trước"><mat-icon>chevron_left</mat-icon></button>
+  <button type="button" class="icon-btn" (click)="move(-1)" aria-label="Tháng trước"><app-icon>chevron_left</app-icon></button>
   <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goToday()">Hôm nay</button>
-  <button type="button" class="icon-btn" (click)="move(1)" aria-label="Tháng sau"><mat-icon>chevron_right</mat-icon></button>
+  <button type="button" class="icon-btn" (click)="move(1)" aria-label="Tháng sau"><app-icon>chevron_right</app-icon></button>
 </div>
 
 <div class="grid" cdkDropListGroup>
@@ -15,8 +15,8 @@
             cdkDrag [cdkDragData]="note" [cdkDragDisabled]="moving || note.id === editingId" [cdkDragStartDelay]="dragDelay"
             [class.done]="note.completed" [class.overdue]="isOverdue(note)" [style.background]="note.color"
             [disabled]="moving || note.id === editingId" (click)="edit.emit(note.id)"
-            [title]="(note.endDate | date:'HH:mm') + ' ' + (note.name || note.content || 'Ghi chú')">
-      <span class="time">{{ note.endDate | date:'HH:mm' }} </span>{{ note.name || note.content || 'Ghi chú' }}
+            [title]="(note.endDate | date:'HH:mm') + ' ' + (note.name || (note.content || 'Ghi chú' | slice:0:80))">
+      <span class="time">{{ note.endDate | date:'HH:mm' }} </span>{{ note.name || (note.content || 'Ghi chú' | slice:0:80) }}
     </button>
   </div>
 </div>
